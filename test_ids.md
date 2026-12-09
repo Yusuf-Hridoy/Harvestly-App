@@ -1092,6 +1092,12 @@ field or crop to `/fields`.
   opened, so a killed app leaves nothing behind. Deleting an entry deletes its
   photos, unless another entry still uses the same file. "Reset demo data"
   empties the account's folder.
+- **A storage recovery keeps the photo files.** When the saved data cannot be
+  read or comes from a newer app, it is copied to `farm_data_backup_<email>`
+  and the sample is loaded. The account's photo files are left alone in that
+  case, so the parked data can still be put back with its pictures. On a
+  normal load, and after an upgrade from an older phase, files no entry
+  points at are still deleted.
 - **Saved data is at version 4 now.** The account key `farm_data_<email>`
   holds `{"schemaVersion": 4, "fields": [...], "animals": [...],
   "tasks": [...], "diary": [...]}`. Phase 4 data is upgraded the first time

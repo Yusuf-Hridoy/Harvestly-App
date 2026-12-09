@@ -110,7 +110,14 @@ class FarmRepository extends ChangeNotifier {
     _remindersChanged();
     // Any photo file no entry points at is left over from a run that was
     // killed part way, so it goes now rather than piling up.
-    _lastTidy = _photos.removeOrphans(accountId, _allPhotos());
+    //
+    // After a recovery the saved data could not be read, so the diary in
+    // hand is the sample and points at no file at all. Tidying up then
+    // would wipe every picture of the data parked under the backup key, and
+    // that backup could still be put back. So the files stay.
+    _lastTidy = load.outcome == FarmLoadOutcome.recovered
+        ? Future<void>.value()
+        : _photos.removeOrphans(accountId, _allPhotos());
     notifyListeners();
   }
 
