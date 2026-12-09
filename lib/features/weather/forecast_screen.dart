@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../app/app_colors.dart';
 import '../../app/app_routes.dart';
 import '../../app/app_theme.dart';
+import '../../shared/logic/back_navigation.dart';
 import '../../shared/testing/test_id_wrapper.dart';
 import '../../shared/testing/test_ids.dart';
 import '../../shared/widgets/weather_card.dart';
@@ -26,36 +27,43 @@ class ForecastScreen extends StatelessWidget {
     final WeatherService weather = context.watch<WeatherService>();
     final AppColorSet colors = context.colors;
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Back',
-          onPressed: () => context.go(AppRoutes.home),
-          icon: const Icon(Icons.arrow_back_rounded),
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (didPop) return;
+        BackTo.popOrHome(context);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Back',
+            onPressed: () => BackTo.popOrHome(context),
+            icon: const Icon(Icons.arrow_back_rounded),
+          ),
+          title: Text('Weather · ${weather.place.name}'),
         ),
-        title: Text('Weather · ${weather.place.name}'),
-      ),
-      body: TestId(
-        TestIds.forecastScreen,
-        container: true,
-        child: RefreshIndicator(
-          onRefresh: () => WeatherCard.loadOrSayOffline(context),
-          color: colors.secondary,
-          backgroundColor: colors.surface,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.screenPadding,
-              12,
-              AppSizes.screenPadding,
-              28,
+        body: TestId(
+          TestIds.forecastScreen,
+          container: true,
+          child: RefreshIndicator(
+            onRefresh: () => WeatherCard.loadOrSayOffline(context),
+            color: colors.secondary,
+            backgroundColor: colors.surface,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.screenPadding,
+                12,
+                AppSizes.screenPadding,
+                28,
+              ),
+              children: switch (weather.state) {
+                WeatherState.loading => const <Widget>[_Loading()],
+                WeatherState.failed => <Widget>[const _Failed()],
+                WeatherState.loaded => _weatherParts(context, weather, false),
+                WeatherState.stale => _weatherParts(context, weather, true),
+              },
             ),
-            children: switch (weather.state) {
-              WeatherState.loading => const <Widget>[_Loading()],
-              WeatherState.failed => <Widget>[const _Failed()],
-              WeatherState.loaded => _weatherParts(context, weather, false),
-              WeatherState.stale => _weatherParts(context, weather, true),
-            },
           ),
         ),
       ),
@@ -90,7 +98,7 @@ class ForecastScreen extends StatelessWidget {
         TestIds.forecastCreditLink,
         merge: true,
         child: TextButton(
-          onPressed: () => context.go(AppRoutes.tips, extra: creditUrl),
+          onPressed: () => context.push(AppRoutes.tips, extra: creditUrl),
           style: TextButton.styleFrom(padding: EdgeInsets.zero),
           child: const Text(creditText),
         ),

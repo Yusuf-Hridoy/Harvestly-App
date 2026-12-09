@@ -12,6 +12,7 @@ import '../data/demo_accounts.dart';
 import '../data/farm_repository.dart';
 import '../data/task_models.dart';
 import '../features/login/login_controller.dart';
+import '../features/money/money_screen.dart';
 import '../features/settings/theme_controller.dart';
 import '../network/connection_watcher.dart';
 import '../notifications/notification_service.dart';
@@ -37,6 +38,7 @@ class HarvestlyApp extends StatefulWidget {
     required this.appVersion,
     required this.weatherService,
     required this.connectionWatcher,
+    this.initialLocation,
   });
 
   final LoginController loginController;
@@ -58,6 +60,10 @@ class HarvestlyApp extends StatefulWidget {
   final WeatherService weatherService;
   final ConnectionWatcher connectionWatcher;
 
+  /// Where the app opens, for a test that needs to start on one screen the
+  /// way a deep link does. The app itself always starts at Home.
+  final String? initialLocation;
+
   @override
   State<HarvestlyApp> createState() => _HarvestlyAppState();
 }
@@ -71,6 +77,7 @@ class _HarvestlyAppState extends State<HarvestlyApp>
   late final GoRouter _router = createAppRouter(
     loginController: widget.loginController,
     messengerKey: _messengerKey,
+    initialLocation: widget.initialLocation,
   );
 
   @override
@@ -164,6 +171,9 @@ class _HarvestlyAppState extends State<HarvestlyApp>
     final DemoAccount? account = widget.loginController.account;
     if (account == null) {
       widget.farmRepository.closeAccount();
+      // The month Money is showing belongs to the account that was open,
+      // so the next one starts on its own month again.
+      MoneyScreen.chosenMonth = null;
     } else {
       widget.farmRepository.openAccount(
         email: account.email,

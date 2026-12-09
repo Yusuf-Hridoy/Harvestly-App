@@ -1109,6 +1109,7 @@ field or crop to `/fields`.
 | ID | Screen | Element | UI tree | Notes |
 | --- | --- | --- | --- | --- |
 | `money_screen` | Money | Whole screen | `View` | Route `/money`. Opened from Home's profit card, More → Money, or `harvestly://app/money`. |
+| `money_back_button` | Money | Back arrow | `Button`, clickable | Goes back to the screen Money was opened from. Opened by a link, it goes Home. |
 | `money_add_button` | Money | Add (+) | `Button`, clickable | Opens the empty entry form. |
 | `money_month_prev_button` | Money | Month before | `Button` | Disabled on the oldest month that has an entry. |
 | `money_month_text` | Money | Month | `View` with the text | "December 2026". |

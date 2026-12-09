@@ -11,6 +11,7 @@ import '../../data/farm_repository.dart';
 import '../../data/money_models.dart';
 import '../../data/money_rules.dart';
 import '../../shared/logic/app_clock.dart';
+import '../../shared/logic/back_navigation.dart';
 import '../../shared/logic/date_text.dart';
 import '../../shared/testing/test_id_wrapper.dart';
 import '../../shared/testing/test_ids.dart';
@@ -241,7 +242,7 @@ class _MoneyEntryFormScreenState extends State<MoneyEntryFormScreen> {
     // Money opens on the month the entry is dated in, so the entry that
     // was just saved is on screen.
     MoneyScreen.showMonthOf(_date);
-    router.go(AppRoutes.money);
+    _goBack(router);
     AppSnackbar.showOn(
       messenger,
       editId == null ? 'Entry added.' : 'Entry updated.',
@@ -271,7 +272,7 @@ class _MoneyEntryFormScreenState extends State<MoneyEntryFormScreen> {
     final GoRouter router = GoRouter.of(context);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     await repository.deleteMoney(entry.id);
-    router.go(AppRoutes.money);
+    _goBack(router);
     AppSnackbar.showOn(messenger, 'Entry deleted.');
   }
 
@@ -279,7 +280,20 @@ class _MoneyEntryFormScreenState extends State<MoneyEntryFormScreen> {
   Future<void> _leave() async {
     if (_hasChanges && !await DiscardChanges.confirm(context)) return;
     if (!mounted) return;
-    context.go(AppRoutes.money);
+    BackTo.popOrMoney(context);
+  }
+
+  /// Goes back to whatever opened the form.
+  ///
+  /// The form is pushed, from Money or from a quick sale, so popping lands
+  /// the user where they were. A deep link straight to the form has
+  /// nothing behind it, and then Money is the right place to end up.
+  void _goBack(GoRouter router) {
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go(AppRoutes.money);
+    }
   }
 
   @override

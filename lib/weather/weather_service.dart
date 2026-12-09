@@ -139,29 +139,43 @@ class WeatherService extends ChangeNotifier {
     notifyListeners();
 
     final FarmLocation asked = _place;
+    // True when the user picked another place while this was in the air.
+    // The answer in hand is for the place they left, so it is dropped and
+    // the new place is asked for instead. Without this the new place would
+    // sit on "Couldn't load" until something else asked again.
+    bool placeChanged = false;
     try {
       final Map<String, dynamic> body = await _client.fetch(asked);
       final WeatherReport report = WeatherReport.fromJson(body);
-      // The user may have picked another place while this was in the air.
-      if (asked.id != _place.id) return;
-      _report = report;
-      _loadedAt = AppClock.now();
-      _failed = false;
-      await _prefs.setString(
-        cacheKeyFor(asked),
-        jsonEncode(<String, dynamic>{
-          'at': _loadedAt!.toIso8601String(),
-          'body': body,
-        }),
-      );
+      if (asked.id != _place.id) {
+        placeChanged = true;
+      } else {
+        _report = report;
+        _loadedAt = AppClock.now();
+        _failed = false;
+        await _prefs.setString(
+          cacheKeyFor(asked),
+          jsonEncode(<String, dynamic>{
+            'at': _loadedAt!.toIso8601String(),
+            'body': body,
+          }),
+        );
+      }
     } catch (error) {
       debugPrint('Harvestly weather: could not load ($error)');
-      // A failed load never throws away good saved weather.
-      _failed = true;
+      if (asked.id != _place.id) {
+        // The place is gone, so its failure says nothing about the new one.
+        placeChanged = true;
+      } else {
+        // A failed load never throws away good saved weather.
+        _failed = true;
+      }
     } finally {
       _loading = false;
       notifyListeners();
     }
+
+    if (placeChanged && isStale) await load();
   }
 
   /// Saves the chosen place and loads its weather.

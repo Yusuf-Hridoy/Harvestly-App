@@ -12,7 +12,7 @@ Harvestly is a Flutter farm manager app for Android. It exists to practice mobil
 - Never rename or remove an existing ID unless the task says so. Tests depend on them.
 
 ## Look
-- All colors come from lib/app/app_colors.dart. No hex colors anywhere else.
+- All colors come from lib/app/app_colors.dart. No hex colors anywhere else. The bundled Farming tips pages in assets/tips are web content and keep their own CSS colors, light and dark.
 - Fonts: Space Grotesk for titles and big numbers, Inter for everything else. Both are bundled in assets/fonts.
 - Every screen must work in light and dark mode.
 
@@ -23,5 +23,8 @@ Harvestly is a Flutter farm manager app for Android. It exists to practice mobil
 ## Code
 - Keep it simple and standard: go_router, provider, shared_preferences. Ask before adding any other package.
 - File names must say what the file does.
-- No backend, no network calls.
+- There is no backend and no account anywhere. The farm data - fields, animals, tasks, diary photos and money - is on the phone and never leaves it.
+- The app makes exactly two kinds of outside call, both added in Phase 6: the weather from Open-Meteo (lib/weather, no key, nothing sent but the chosen place's latitude and longitude), and the Farming tips web view, which loads the bundled pages in assets/tips plus the one allowed link to en.wikipedia.org. Nothing else may call out.
+- Weather goes through the WeatherClient interface and the connection through ConnectivitySource, so no test ever touches the real internet: tests pass fakes.
+- Everything keeps working with the radio off, apart from the weather and that one link.
 - Before saying a task is done: flutter analyze shows no issues, flutter test passes, and the app runs on the emulator.

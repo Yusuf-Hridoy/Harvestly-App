@@ -180,7 +180,7 @@ class _ProductionTabState extends State<ProductionTab> {
             TestIds.productionSellLink,
             merge: true,
             child: TextButton(
-              onPressed: () => context.go(
+              onPressed: () => context.push(
                 AppRoutes.moneyNew,
                 extra: MoneyPrefill(
                   kind: MoneyKind.income,

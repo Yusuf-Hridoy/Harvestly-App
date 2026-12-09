@@ -195,6 +195,48 @@ void main() {
       expect(prefs.getString(WeatherService.placeKey), 'savar');
     });
 
+    test('a place picked while a load is running still loads', () async {
+      final FakeWeatherClient client = FakeWeatherClient()
+        ..takes = const Duration(milliseconds: 50);
+      final WeatherService weather = await _service(client);
+
+      // Dhaka is on its way when the user picks Savar.
+      final Future<void> first = weather.load();
+      await weather.setPlace(FarmLocations.byId('savar'));
+      await first;
+      // The follow-up load for Savar starts as the Dhaka one lands.
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+
+      expect(weather.place.id, 'savar');
+      expect(weather.state, WeatherState.loaded);
+      expect(weather.report, isNotNull);
+      expect(client.asked.last.id, 'savar');
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getString(
+          WeatherService.cacheKeyFor(FarmLocations.byId('savar')),
+        ),
+        isNotNull,
+      );
+    });
+
+    test('the answer for the place the user left is dropped', () async {
+      final FakeWeatherClient client = FakeWeatherClient()
+        ..takes = const Duration(milliseconds: 50);
+      final WeatherService weather = await _service(client);
+
+      final Future<void> first = weather.load();
+      await weather.setPlace(FarmLocations.byId('savar'));
+      await first;
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getString(WeatherService.cacheKeyFor(FarmLocations.dhaka)),
+        isNull,
+      );
+    });
+
     test('the saved place is used at the next start', () async {
       final WeatherService weather = await _service(
         FakeWeatherClient(),

@@ -9,6 +9,7 @@ import '../../data/farm_repository.dart';
 import '../../data/money_models.dart';
 import '../../data/money_rules.dart';
 import '../../shared/logic/app_clock.dart';
+import '../../shared/logic/back_navigation.dart';
 import '../../shared/logic/date_text.dart';
 import '../../shared/testing/test_id_wrapper.dart';
 import '../../shared/testing/test_ids.dart';
@@ -78,105 +79,122 @@ class _MoneyScreenState extends State<MoneyScreen> {
     final bool canGoBack = month.isAfter(oldest);
     final bool canGoForward = month.isBefore(thisMonthStart);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Money'),
-        actions: <Widget>[
-          TestId(
-            TestIds.moneyAddButton,
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (didPop) return;
+        BackTo.popOrHome(context);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: TestId(
+            TestIds.moneyBackButton,
             merge: true,
             child: IconButton(
-              tooltip: 'Add money entry',
-              onPressed: () => context.go(AppRoutes.moneyNew),
-              icon: const Icon(Icons.add_rounded),
+              tooltip: 'Back',
+              onPressed: () => BackTo.popOrHome(context),
+              icon: const Icon(Icons.arrow_back_rounded),
             ),
           ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: TestId(
-        TestIds.moneyScreen,
-        container: true,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSizes.screenPadding,
-            8,
-            AppSizes.screenPadding,
-            28,
-          ),
-          children: <Widget>[
-            MoneyTotalsCard(
-              month: month,
-              income: MoneyRules.incomeIn(all, month),
-              expenses: MoneyRules.expensesIn(all, month),
-              onPrevious: canGoBack
-                  ? () => setState(
-                      () => MoneyScreen.chosenMonth = MoneyRules.monthBack(
-                        month,
-                        1,
-                      ),
-                    )
-                  : null,
-              onNext: canGoForward
-                  ? () => setState(
-                      () => MoneyScreen.chosenMonth = MoneyRules.monthBack(
-                        month,
-                        -1,
-                      ),
-                    )
-                  : null,
+          title: const Text('Money'),
+          actions: <Widget>[
+            TestId(
+              TestIds.moneyAddButton,
+              merge: true,
+              child: IconButton(
+                tooltip: 'Add money entry',
+                onPressed: () => context.push(AppRoutes.moneyNew),
+                icon: const Icon(Icons.add_rounded),
+              ),
             ),
-            const SizedBox(height: 14),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: _FilterChips(
-                    chosen: _filter,
-                    countOf: (MoneyFilter filter) =>
-                        MoneyRules.ofKind(thisMonth, filter.kind).length,
-                    onPick: (MoneyFilter filter) =>
-                        setState(() => _filter = filter),
-                  ),
-                ),
-                TestId(
-                  TestIds.moneyChartsLink,
-                  merge: true,
-                  child: TextButton(
-                    onPressed: () => context.go(AppRoutes.moneyCharts),
-                    child: const Text('Charts'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            if (thisMonth.isEmpty)
-              _EmptyMonth(
-                text: emptyMonthText(month),
-                onAdd: () => context.go(AppRoutes.moneyNew),
-              )
-            else if (shown.isEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 24, 4, 12),
-                child: TestId(
-                  TestIds.moneyFilterEmptyText,
-                  child: Text(
-                    _filter == MoneyFilter.income
-                        ? 'No income this month.'
-                        : 'No expenses this month.',
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: colors.textMuted),
-                  ),
-                ),
-              )
-            else
-              for (int at = 0; at < shown.length; at++)
-                MoneyEntryRow(
-                  number: at + 1,
-                  entry: shown[at],
-                  linkName: repository.moneyLinkNameFor(shown[at]),
-                  onOpen: () => context.go(AppRoutes.moneyEdit(shown[at].id)),
-                ),
+            const SizedBox(width: 4),
           ],
+        ),
+        body: TestId(
+          TestIds.moneyScreen,
+          container: true,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.screenPadding,
+              8,
+              AppSizes.screenPadding,
+              28,
+            ),
+            children: <Widget>[
+              MoneyTotalsCard(
+                month: month,
+                income: MoneyRules.incomeIn(all, month),
+                expenses: MoneyRules.expensesIn(all, month),
+                onPrevious: canGoBack
+                    ? () => setState(
+                        () => MoneyScreen.chosenMonth = MoneyRules.monthBack(
+                          month,
+                          1,
+                        ),
+                      )
+                    : null,
+                onNext: canGoForward
+                    ? () => setState(
+                        () => MoneyScreen.chosenMonth = MoneyRules.monthBack(
+                          month,
+                          -1,
+                        ),
+                      )
+                    : null,
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: _FilterChips(
+                      chosen: _filter,
+                      countOf: (MoneyFilter filter) =>
+                          MoneyRules.ofKind(thisMonth, filter.kind).length,
+                      onPick: (MoneyFilter filter) =>
+                          setState(() => _filter = filter),
+                    ),
+                  ),
+                  TestId(
+                    TestIds.moneyChartsLink,
+                    merge: true,
+                    child: TextButton(
+                      onPressed: () => context.push(AppRoutes.moneyCharts),
+                      child: const Text('Charts'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              if (thisMonth.isEmpty)
+                _EmptyMonth(
+                  text: emptyMonthText(month),
+                  onAdd: () => context.push(AppRoutes.moneyNew),
+                )
+              else if (shown.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 24, 4, 12),
+                  child: TestId(
+                    TestIds.moneyFilterEmptyText,
+                    child: Text(
+                      _filter == MoneyFilter.income
+                          ? 'No income this month.'
+                          : 'No expenses this month.',
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: colors.textMuted),
+                    ),
+                  ),
+                )
+              else
+                for (int at = 0; at < shown.length; at++)
+                  MoneyEntryRow(
+                    number: at + 1,
+                    entry: shown[at],
+                    linkName: repository.moneyLinkNameFor(shown[at]),
+                    onOpen: () =>
+                        context.push(AppRoutes.moneyEdit(shown[at].id)),
+                  ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,13 +1,12 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/app_colors.dart';
-import '../../app/app_routes.dart';
 import '../../app/app_theme.dart';
 import '../../data/farm_repository.dart';
 import '../../data/money_models.dart';
 import '../../data/money_rules.dart';
+import '../../shared/logic/back_navigation.dart';
 import '../../shared/logic/date_text.dart';
 import '../../shared/testing/test_id_wrapper.dart';
 import '../../shared/testing/test_ids.dart';
@@ -49,7 +48,7 @@ class _MoneyChartsScreenState extends State<MoneyChartsScreen> {
       appBar: AppBar(
         leading: IconButton(
           tooltip: 'Back',
-          onPressed: () => context.go(AppRoutes.money),
+          onPressed: () => BackTo.popOrMoney(context),
           icon: const Icon(Icons.arrow_back_rounded),
         ),
         title: const Text('Money charts'),

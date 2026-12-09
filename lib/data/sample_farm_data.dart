@@ -5,67 +5,10 @@ import 'farm_models.dart';
 import 'money_models.dart';
 import 'task_models.dart';
 
-/// Today's weather line. Still sample text in Phase 2.
-class FarmWeather {
-  const FarmWeather({required this.summary, required this.warning});
-
-  /// For example "31C, sunny".
-  final String summary;
-
-  /// For example "Rain tomorrow. Delay spraying the beans."
-  final String warning;
-}
-
-/// The parts of the home screen that are still sample values.
-///
-/// Fields, crops, the harvest card, the eggs count, the animal health card
-/// and, since Phase 4, the tasks all come from the saved farm data, so they
-/// are not in here any more.
-class FarmData {
-  const FarmData({required this.weather, required this.profitThisMonth});
-
-  final FarmWeather weather;
-
-  /// Already formatted, for example "Tk 12,400".
-  final String profitThisMonth;
-}
-
-/// Sample data for each demo account: the home screen values, and the fields
-/// and crops the account starts with.
+/// The fields, animals, tasks, diary entries and money an account starts
+/// with, and goes back to when the user taps Reset demo data.
 class SampleFarmData {
   const SampleFarmData._();
-
-  static const FarmWeather _weather = FarmWeather(
-    summary: '31°C, sunny',
-    warning: 'Rain tomorrow. Delay spraying the beans.',
-  );
-
-  static const FarmData farmer = FarmData(
-    weather: _weather,
-    profitThisMonth: 'Tk 12,400',
-  );
-
-  static const FarmData poultry = FarmData(
-    weather: _weather,
-    profitThisMonth: 'Tk 5,800',
-  );
-
-  static const FarmData newFarm = FarmData(
-    weather: _weather,
-    profitThisMonth: 'Tk 0',
-  );
-
-  /// Picks the home screen sample values for a demo account id.
-  static FarmData forAccount(String accountId) {
-    switch (accountId) {
-      case 'farmer':
-        return farmer;
-      case 'poultry':
-        return poultry;
-      default:
-        return newFarm;
-    }
-  }
 
   /// The fields and crops an account starts with, and goes back to when the
   /// user taps Reset demo data.
@@ -442,10 +385,6 @@ class SampleFarmData {
     ),
   ];
 
-  /// The diary entries an account starts with.
-  ///
-  /// They only use the pictures that ship with the app, so nothing has to
-  /// be on disk for them and no sample photo can ever go missing.
   /// The money entries an account starts with, and goes back to when the
   /// user taps Reset demo data.
   ///
@@ -655,6 +594,10 @@ class SampleFarmData {
     ];
   }
 
+  /// The diary entries an account starts with.
+  ///
+  /// They only use the pictures that ship with the app, so nothing has to
+  /// be on disk for them and no sample photo can ever go missing.
   static List<DiaryEntry> startingDiary(String accountId) {
     switch (accountId) {
       case 'farmer':

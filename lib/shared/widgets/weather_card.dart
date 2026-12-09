@@ -51,7 +51,7 @@ class WeatherCard extends StatelessWidget {
       container: true,
       child: Card(
         child: InkWell(
-          onTap: () => context.go(AppRoutes.weather),
+          onTap: () => context.push(AppRoutes.weather),
           borderRadius: BorderRadius.circular(AppSizes.cardRadius),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -247,7 +247,7 @@ class _Weather extends StatelessWidget {
                       TestIds.homeWeatherForecastLink,
                       merge: true,
                       child: TextButton(
-                        onPressed: () => context.go(AppRoutes.weather),
+                        onPressed: () => context.push(AppRoutes.weather),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
                           minimumSize: const Size(0, AppSizes.minTapTarget),

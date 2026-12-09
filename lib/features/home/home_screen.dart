@@ -120,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       cropsGrowing: repository.cropCount,
                       eggsToday: repository.eggsToday,
                       profitThisMonth: repository.profitThisMonth,
-                      onOpenMoney: () => context.go(AppRoutes.money),
+                      onOpenMoney: () => context.push(AppRoutes.money),
                     ),
                     const SizedBox(height: AppSizes.gap),
                     TodayTasksCard(

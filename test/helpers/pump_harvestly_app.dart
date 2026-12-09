@@ -71,7 +71,8 @@ class TestAppParts {
 
 /// Starts Harvestly inside a test, the same way main.dart does.
 ///
-/// Pass [startAccount] to begin already logged in.
+/// Pass [startAccount] to begin already logged in, and [startLocation] to
+/// open on one screen the way a deep link does, with nothing behind it.
 Future<TestAppParts> pumpHarvestlyApp(
   WidgetTester tester, {
   DemoAccount? startAccount,
@@ -84,6 +85,7 @@ Future<TestAppParts> pumpHarvestlyApp(
   Directory? photoRoot,
   bool startOnline = true,
   FakeWeatherClient? weatherClient,
+  String? startLocation,
 }) async {
   SharedPreferences.setMockInitialValues(savedSettings);
 
@@ -159,6 +161,7 @@ Future<TestAppParts> pumpHarvestlyApp(
       appVersion: const AppVersion(name: '0.2.0', code: '2'),
       weatherService: weather,
       connectionWatcher: watcher,
+      initialLocation: startLocation,
     ),
   );
   await tester.pumpAndSettle();

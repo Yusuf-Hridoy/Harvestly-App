@@ -72,7 +72,7 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
       message: '${crop.name} marked as harvested.',
       actionLabel: 'Record sale',
       actionTestId: TestIds.harvestSnackbarRecordSaleButton,
-      onAction: () => router.go(
+      onAction: () => router.push(
         AppRoutes.moneyNew,
         extra: MoneyPrefill(
           kind: MoneyKind.income,

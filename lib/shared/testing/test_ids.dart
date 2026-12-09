@@ -838,6 +838,7 @@ class TestIds {
 
   // Money screen.
   static const String moneyScreen = 'money_screen';
+  static const String moneyBackButton = 'money_back_button';
   static const String moneyAddButton = 'money_add_button';
   static const String moneyMonthPrevButton = 'money_month_prev_button';
   static const String moneyMonthNextButton = 'money_month_next_button';

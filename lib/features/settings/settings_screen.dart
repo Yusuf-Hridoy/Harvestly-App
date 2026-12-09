@@ -162,7 +162,7 @@ class SettingsScreen extends StatelessWidget {
                     testId: TestIds.settingsMoneyButton,
                     icon: Icons.account_balance_wallet_outlined,
                     label: 'Money',
-                    onTap: () => context.go(AppRoutes.money),
+                    onTap: () => context.push(AppRoutes.money),
                   ),
                   _OpenRow(
                     testId: TestIds.settingsLocationButton,

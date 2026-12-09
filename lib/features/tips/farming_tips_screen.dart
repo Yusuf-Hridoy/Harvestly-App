@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -8,6 +7,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../../app/app_colors.dart';
 import '../../app/app_routes.dart';
 import '../../app/app_theme.dart';
+import '../../shared/logic/back_navigation.dart';
 import '../../shared/testing/test_id_wrapper.dart';
 import '../../shared/testing/test_ids.dart';
 import '../../shared/widgets/app_snackbar.dart';
@@ -136,13 +136,25 @@ class _FarmingTipsScreenState extends State<FarmingTipsScreen> {
     }
   }
 
+  /// Drops the error and loads the bundled index again.
+  ///
+  /// The screen is already on its own route, so moving to that route again
+  /// would change nothing: the web view has to be told itself.
+  void _backToIndex() {
+    setState(() {
+      _failed = false;
+      _progress = 0;
+    });
+    _web.loadFlutterAsset(FarmingTipsScreen.indexAsset);
+  }
+
   /// The Android back button goes back in the page first, then leaves.
   Future<void> _back() async {
     if (await _web.canGoBack()) {
       await _web.goBack();
       return;
     }
-    if (mounted) context.go(AppRoutes.more);
+    if (mounted) BackTo.popOr(context, AppRoutes.more);
   }
 
   Future<void> _retry() async {
@@ -168,7 +180,7 @@ class _FarmingTipsScreenState extends State<FarmingTipsScreen> {
             merge: true,
             child: IconButton(
               tooltip: 'Close',
-              onPressed: () => context.go(AppRoutes.more),
+              onPressed: () => BackTo.popOr(context, AppRoutes.more),
               icon: const Icon(Icons.close_rounded),
             ),
           ),
@@ -240,7 +252,7 @@ class _FarmingTipsScreenState extends State<FarmingTipsScreen> {
               ),
               Expanded(
                 child: _failed
-                    ? _ErrorPage(onRetry: _retry)
+                    ? _ErrorPage(onRetry: _retry, onBackToTips: _backToIndex)
                     : TestId(
                         TestIds.tipsWebview,
                         container: true,
@@ -257,9 +269,12 @@ class _FarmingTipsScreenState extends State<FarmingTipsScreen> {
 
 /// Harvestly's own message when a page could not be loaded.
 class _ErrorPage extends StatelessWidget {
-  const _ErrorPage({required this.onRetry});
+  const _ErrorPage({required this.onRetry, required this.onBackToTips});
 
   final VoidCallback onRetry;
+
+  /// Drops the error and loads the bundled index again.
+  final VoidCallback onBackToTips;
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +310,7 @@ class _ErrorPage extends StatelessWidget {
             TestIds.tipsErrorHomeButton,
             merge: true,
             child: TextButton(
-              onPressed: () => context.go(AppRoutes.tips),
+              onPressed: onBackToTips,
               child: const Text('Back to tips'),
             ),
           ),
