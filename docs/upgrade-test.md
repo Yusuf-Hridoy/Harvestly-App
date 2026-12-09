@@ -178,3 +178,56 @@ The dumps are `docs/ui-dumps/upgrade_fields.xml`,
 and `docs/ui-dumps/upgrade_tasks.xml`.
 
 Nothing was lost, nothing had to be set up again, and no empty farm appeared.
+
+## Phase 4 to Phase 5
+
+Phase 5 adds the photo diary, so the saved shape goes from version 3 to
+version 4:
+
+```json
+{ "schemaVersion": 4, "fields": [ ... ], "animals": [ ... ], "tasks": [ ... ], "diary": [ ... ] }
+```
+
+Version 3 data keeps its fields, animal groups and tasks exactly as they are,
+and the account's sample diary entries are added, because Phase 4 could not
+have any. Older data is carried up through the same steps, so version 1 from
+Phase 2 gains animals, tasks and the diary in one go. The rules live in
+`lib/data/farm_storage.dart` and are covered by
+`test/farm_storage_v4_test.dart`.
+
+Photos are files, not part of the store, so there is nothing to upgrade on
+disk. The sample diary entries point at pictures inside the app, which is why
+they show after an upgrade with no files copied anywhere.
+
+### Steps
+
+1. `adb uninstall com.harvestly.app`
+2. `adb install harvestly-v0.4.0.apk`
+3. Log in as the farmer with **Remember me** on. Add a task named
+   `Upgrade task 5`, due tomorrow, with a reminder at the due time, and allow
+   notifications. Close the app and open it again.
+4. `adb install -r build/app/outputs/flutter-apk/app-release.apk`
+5. Open the app. It must still be logged in, the task and its reminder must
+   still be there, and the crop Tomato must now show a Diary with the three
+   sample entries.
+
+### Result: passed
+
+Run on 25 Nov 2026, emulator `Harvestly` (Android 16, API 36),
+Flutter 3.50.1. Both APKs signed with certificate SHA-256
+`3f9c6f62…fbdcb`.
+
+| Step | What happened |
+| --- | --- |
+| 1 | `adb uninstall com.harvestly.app` → `Success` |
+| 2 | Phase 4 installed. `dumpsys` reported `versionName=0.4.0`, `versionCode=4` |
+| 3 | Added `Upgrade task 5`, due the next day with a reminder at the due time, and allowed notifications. Closed the app and opened it again: straight to Home, and `dumpsys alarm` listed 12 alarms for `com.harvestly.app` |
+| 4 | `adb install -r ...app-release.apk` → `Success`, with **no signature error**. `dumpsys` then reported `versionName=0.5.0`, `versionCode=5` |
+| 5 | Still logged in. Tasks read `All 7` with `Upgrade task 5` still there and its bell still on it, and `dumpsys alarm` listed 16 alarms, the extra ones being the reminders Phase 5 books for the sample tasks it now also reads. Crop detail for Tomato showed the new **Leaf check** and **Add to diary** buttons and a Diary card reading `See all 3`, and the diary itself read `3 entries · newest first`: `20 Nov 2026` with the chip `Leaf spot · 82%`, `12 Nov 2026` and `3 Oct 2026` |
+
+The dumps are `docs/ui-dumps/upgrade5_tasks.xml`,
+`docs/ui-dumps/upgrade5_crop_detail.xml` and
+`docs/ui-dumps/upgrade5_diary.xml`.
+
+Nothing was lost, no reminder was dropped, and the diary appeared on data
+that had never had one.

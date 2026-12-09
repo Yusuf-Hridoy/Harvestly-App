@@ -4,16 +4,19 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'animal_models.dart';
+import 'diary_models.dart';
 import 'farm_models.dart';
 import 'sample_farm_data.dart';
 import 'task_models.dart';
 
-/// Everything one account has saved: its fields, animal groups and tasks.
+/// Everything one account has saved: its fields, animal groups, tasks and
+/// diary entries.
 class FarmSnapshot {
   const FarmSnapshot({
     required this.fields,
     required this.animals,
     required this.tasks,
+    required this.diary,
   });
 
   /// The account's starting sample, used on the first run and by Reset
@@ -22,11 +25,13 @@ class FarmSnapshot {
     fields: SampleFarmData.startingFields(accountId),
     animals: SampleFarmData.startingGroups(accountId),
     tasks: SampleFarmData.startingTasks(accountId),
+    diary: SampleFarmData.startingDiary(accountId),
   );
 
   final List<Field> fields;
   final List<AnimalGroup> animals;
   final List<FarmTask> tasks;
+  final List<DiaryEntry> diary;
 }
 
 /// Why a load ended up with the starting sample instead of saved data.
@@ -71,7 +76,7 @@ class FarmStorage {
   const FarmStorage(this._prefs);
 
   /// The version the app writes today.
-  static const int schemaVersion = 3;
+  static const int schemaVersion = 4;
 
   /// The start of the storage key. The account email is added to it.
   static const String keyPrefix = 'farm_data_';
@@ -160,12 +165,16 @@ class FarmStorage {
     'tasks': <Map<String, dynamic>>[
       for (final FarmTask task in snapshot.tasks) task.toJson(),
     ],
+    'diary': <Map<String, dynamic>>[
+      for (final DiaryEntry entry in snapshot.diary) entry.toJson(),
+    ],
   });
 
   /// Brings saved data up to [schemaVersion].
   ///
   /// Version 1 is Phase 2 data: fields only, with no version number.
   /// Version 2 is Phase 3 data: fields and animal groups, no tasks.
+  /// Version 3 is Phase 4 data: no diary.
   /// Whatever the saved version has is kept exactly as it is, and only the
   /// parts that version could not hold are filled in from the sample.
   FarmLoad _migrate({
@@ -197,8 +206,22 @@ class FarmStorage {
               FarmTask.fromJson(task as Map<String, dynamic>),
           ];
 
+    // Phase 4 had no diary, so the sample entries are added.
+    final List<DiaryEntry> diary = version < 4
+        ? SampleFarmData.startingDiary(accountId)
+        : <DiaryEntry>[
+            for (final dynamic entry
+                in (json['diary'] as List<dynamic>? ?? const []))
+              DiaryEntry.fromJson(entry as Map<String, dynamic>),
+          ];
+
     return FarmLoad(
-      snapshot: FarmSnapshot(fields: fields, animals: animals, tasks: tasks),
+      snapshot: FarmSnapshot(
+        fields: fields,
+        animals: animals,
+        tasks: tasks,
+        diary: diary,
+      ),
       outcome: version < schemaVersion
           ? FarmLoadOutcome.migrated
           : FarmLoadOutcome.loaded,

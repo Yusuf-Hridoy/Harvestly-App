@@ -35,6 +35,37 @@ class AndroidSettingsChannel {
     }
   }
 
+  /// Whether Android has given Harvestly the camera.
+  ///
+  /// The camera package can only find out by trying to open the camera,
+  /// which is what makes Android ask. Harvestly needs to know before that,
+  /// so it can show its own explainer first.
+  Future<bool> cameraGranted() async {
+    try {
+      final String? answer = await _channel.invokeMethod<String>(
+        'cameraPermission',
+      );
+      return answer == 'granted';
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  /// Opens this app's page in Android settings, where the camera
+  /// permission lives.
+  Future<bool> openAppSettings() async {
+    try {
+      final bool? opened = await _channel.invokeMethod<bool>('openAppSettings');
+      return opened ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   /// The phone's Android API level, or 0 when it cannot be read.
   ///
   /// Harvestly only needs this to tell "never asked yet" from "turned off",

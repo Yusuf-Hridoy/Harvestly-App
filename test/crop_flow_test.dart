@@ -276,7 +276,7 @@ void main() {
       expect(byTestId(TestIds.deleteCropDialog), findsOneWidget);
       expect(
         find.text(
-          'Tomato in Field 2 · South bed will be removed. '
+          'Tomato in Field 2 · South bed and its diary will be removed. '
           'You can\'t undo this.',
         ),
         findsOneWidget,

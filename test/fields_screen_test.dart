@@ -197,7 +197,9 @@ void main() {
 
     expect(byTestId(TestIds.deleteFieldDialog), findsOneWidget);
     expect(
-      find.text('Field 4 · Pond side will be removed. You can\'t undo this.'),
+      find.text(
+        'Field 4 · Pond side and its diary will be removed. You can\'t undo this.',
+      ),
       findsOneWidget,
     );
 

@@ -64,8 +64,10 @@ void main() {
   setUp(() => AppClock.useFixed(_today));
   tearDown(AppClock.useRealClock);
 
-  test('the app writes version 3', () {
-    expect(FarmStorage.schemaVersion, 3);
+  // Phase 5 moved the saved shape on to version 4. The v3 rules below
+  // still have to hold, which is what the rest of this file checks.
+  test('the app writes version 4', () {
+    expect(FarmStorage.schemaVersion, 4);
   });
 
   test('version 2 data keeps its fields and animals and gains tasks', () async {
@@ -84,11 +86,11 @@ void main() {
     expect(repository.tasks.first.title, 'Spray beans');
   });
 
-  test('the upgrade is written back as version 3 at once', () async {
+  test('the upgrade is written back as version 4 at once', () async {
     await _open(_version2(fieldName: 'Upgrade check 4'));
 
     final Map<String, dynamic> saved = await _saved();
-    expect(saved['schemaVersion'], 3);
+    expect(saved['schemaVersion'], 4);
     expect(saved['fields'] as List<dynamic>, hasLength(1));
     expect(saved['animals'] as List<dynamic>, hasLength(1));
     expect(saved['tasks'] as List<dynamic>, hasLength(10));
@@ -101,10 +103,10 @@ void main() {
     expect(repository.fields, isEmpty);
     expect(repository.animals, hasLength(4));
     expect(repository.tasks, hasLength(10));
-    expect((await _saved())['schemaVersion'], 3);
+    expect((await _saved())['schemaVersion'], 4);
   });
 
-  test('version 3 data is loaded exactly as it was', () async {
+  test('version 4 data is loaded exactly as it was', () async {
     final FarmRepository first = await _open(null);
     await first.addTask(
       title: 'Only task',
@@ -140,12 +142,12 @@ void main() {
 
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(FarmStorage.backupKeyFor(_email)), broken);
-    expect((await _saved())['schemaVersion'], 3);
+    expect((await _saved())['schemaVersion'], 4);
   });
 
   test('a newer version is backed up and the sample is loaded', () async {
     const String fromTheFuture =
-        '{"schemaVersion":4,"fields":[],"animals":[],"tasks":[],"barns":[]}';
+        '{"schemaVersion":5,"fields":[],"animals":[],"tasks":[],"barns":[]}';
     final FarmRepository repository = await _open(fromTheFuture);
 
     expect(repository.fields, hasLength(4));

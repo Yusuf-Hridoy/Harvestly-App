@@ -39,7 +39,8 @@ class FieldsScreen extends StatefulWidget {
   /// crops in it.
   static String deleteFieldMessage(Field field) {
     if (field.crops.isEmpty) {
-      return '${field.name} will be removed. You can\'t undo this.';
+      return '${field.name} and its diary will be removed. '
+          "You can't undo this.";
     }
     return 'This field has ${field.cropCountText.toLowerCase()}. '
         'Deleting it removes them too. You can\'t undo this.';

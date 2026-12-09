@@ -21,6 +21,9 @@ class AppColorSet {
     required this.onTertiary,
     required this.warningText,
     required this.error,
+    required this.cameraBackground,
+    required this.onCamera,
+    required this.onCameraMuted,
   });
 
   /// Screen behind everything.
@@ -67,6 +70,19 @@ class AppColorSet {
 
   /// Form errors and error banner.
   final Color error;
+
+  /// Behind the camera and the photo viewer.
+  ///
+  /// Those two screens stay dark whatever the theme: a photo reads best on
+  /// black, and a half-lit preview would be worse than useless. The three
+  /// tokens are the same in both sets on purpose.
+  final Color cameraBackground;
+
+  /// Buttons and text on the camera and the photo viewer.
+  final Color onCamera;
+
+  /// The quieter text there, such as the viewer's hint line.
+  final Color onCameraMuted;
 }
 
 /// Every color token in Harvestly.
@@ -89,6 +105,9 @@ class AppColors {
     onTertiary: Color(0xFF2B0E02),
     warningText: Color(0xFFB5461B),
     error: Color(0xFFB3261E),
+    cameraBackground: Color(0xFF000000),
+    onCamera: Color(0xFFFFFFFF),
+    onCameraMuted: Color(0xFFBFBFBF),
   );
 
   static const AppColorSet dark = AppColorSet(
@@ -107,5 +126,8 @@ class AppColors {
     onTertiary: Color(0xFF2B0E02),
     warningText: Color(0xFFFFA071),
     error: Color(0xFFF2B8B5),
+    cameraBackground: Color(0xFF000000),
+    onCamera: Color(0xFFFFFFFF),
+    onCameraMuted: Color(0xFFBFBFBF),
   );
 }

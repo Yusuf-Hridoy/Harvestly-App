@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:harvestly/app/harvestly_app.dart';
 import 'package:harvestly/data/demo_accounts.dart';
 import 'package:harvestly/data/farm_repository.dart';
 import 'package:harvestly/features/login/login_controller.dart';
+import 'package:harvestly/camera/camera_permission.dart';
+import 'package:harvestly/data/photo_store.dart';
 import 'package:harvestly/features/settings/theme_controller.dart';
 import 'package:harvestly/notifications/notification_service.dart';
 import 'package:harvestly/shared/app_info/app_version_reader.dart';
@@ -11,6 +15,7 @@ import 'package:harvestly/shared/testing/test_id_wrapper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_camera.dart';
 import 'fake_notifications.dart';
 
 /// The controllers a pumped test app is built from, so a test can read them.
@@ -23,6 +28,10 @@ class TestAppParts {
     required this.notifications,
     required this.plugin,
     required this.settings,
+    required this.camera,
+    required this.picker,
+    required this.cameraSettings,
+    required this.photos,
   });
 
   final LoginController login;
@@ -38,6 +47,14 @@ class TestAppParts {
 
   /// The pretend Android version and settings page.
   final FakeSettingsChannel settings;
+
+  /// The pretend camera, gallery and Android camera permission.
+  final FakeCameraService camera;
+  final FakePhotoPicker picker;
+  final FakeCameraSettings cameraSettings;
+
+  /// Where diary photos go. A folder of its own per test.
+  final PhotoStore photos;
 }
 
 /// Starts Harvestly inside a test, the same way main.dart does.
@@ -50,6 +67,9 @@ Future<TestAppParts> pumpHarvestlyApp(
   bool notificationsAllowed = true,
   bool grantOnRequest = true,
   int androidVersion = 33,
+  bool cameraAllowed = true,
+  bool cameraAskedBefore = false,
+  Directory? photoRoot,
 }) async {
   SharedPreferences.setMockInitialValues(savedSettings);
 
@@ -61,12 +81,26 @@ Future<TestAppParts> pumpHarvestlyApp(
   addTearDown(tester.view.resetDevicePixelRatio);
 
   final SharedPreferences prefs = await SharedPreferences.getInstance();
+  if (cameraAskedBefore) {
+    await prefs.setBool(CameraPermissionGate.askedKey, true);
+  }
   final LoginController login = LoginController(
     SessionStore(prefs),
     startAccount: startAccount,
   );
   final ThemeController theme = ThemeController(prefs);
-  final FarmRepository farm = FarmRepository(prefs);
+
+  // Photos go in a folder of this test's own, so nothing is written where
+  // the real app would put it.
+  final Directory root =
+      photoRoot ?? Directory.systemTemp.createTempSync('harvestly-test');
+  if (photoRoot == null) {
+    addTearDown(() {
+      if (root.existsSync()) root.deleteSync(recursive: true);
+    });
+  }
+  final PhotoStore photos = PhotoStore(root: root);
+  final FarmRepository farm = FarmRepository(prefs, photos: photos);
 
   final FakeNotificationPlugin plugin = FakeNotificationPlugin()
     ..enabled = notificationsAllowed
@@ -81,12 +115,25 @@ Future<TestAppParts> pumpHarvestlyApp(
   );
   await notifications.start();
 
+  final FakeCameraService camera = FakeCameraService();
+  final FakePhotoPicker picker = FakePhotoPicker();
+  final FakeCameraSettings cameraSettings = FakeCameraSettings(
+    granted: cameraAllowed,
+    version: androidVersion,
+  );
+
   await tester.pumpWidget(
     HarvestlyApp(
       loginController: login,
       themeController: theme,
       farmRepository: farm,
       notifications: notifications,
+      cameraService: camera,
+      cameraPermission: CameraPermissionGate(
+        prefs: prefs,
+        settings: cameraSettings,
+      ),
+      photoPicker: picker,
       appVersion: const AppVersion(name: '0.2.0', code: '2'),
     ),
   );
@@ -100,6 +147,10 @@ Future<TestAppParts> pumpHarvestlyApp(
     notifications: notifications,
     plugin: plugin,
     settings: settings,
+    camera: camera,
+    picker: picker,
+    cameraSettings: cameraSettings,
+    photos: photos,
   );
 }
 

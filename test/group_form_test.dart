@@ -322,7 +322,8 @@ void main() {
     expect(byTestId(TestIds.deleteGroupDialog), findsOneWidget);
     expect(
       textOfTestId(tester, TestIds.deleteGroupDialogMessageText),
-      "Flock A and all its records will be removed. You can't undo this.",
+      'Flock A and all its records and its diary will be removed. '
+      "You can't undo this.",
     );
 
     await tester.tap(byTestId(TestIds.deleteGroupDialogConfirmButton));

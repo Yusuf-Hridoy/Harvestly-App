@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../shared/logic/app_clock.dart';
 import 'animal_models.dart';
+import 'diary_models.dart';
 import 'farm_models.dart';
 import 'farm_storage.dart';
+import 'photo_store.dart';
 import 'task_models.dart';
 import 'task_rules.dart';
 
@@ -17,19 +20,26 @@ import 'task_rules.dart';
 /// key per account, through [FarmStorage]. Every change is saved at once, so
 /// nothing is lost when the app closes. There is no backend.
 class FarmRepository extends ChangeNotifier {
-  FarmRepository(SharedPreferences prefs) : _storage = FarmStorage(prefs);
+  FarmRepository(SharedPreferences prefs, {PhotoStore? photos})
+    : _storage = FarmStorage(prefs),
+      _photos = photos ?? PhotoStore();
 
   /// The start of the storage key. The account email is added to it.
   static const String keyPrefix = FarmStorage.keyPrefix;
 
   final FarmStorage _storage;
 
+  /// Where diary photos are kept on the phone.
+  final PhotoStore _photos;
+
   String? _accountEmail;
   String? _accountId;
   List<Field> _fields = <Field>[];
   List<AnimalGroup> _animals = <AnimalGroup>[];
   List<FarmTask> _tasks = <FarmTask>[];
+  List<DiaryEntry> _diary = <DiaryEntry>[];
   int _idCounter = 0;
+  Future<void> _lastTidy = Future<void>.value();
   Future<void> _lastWrite = Future<void>.value();
 
   /// Called whenever the loaded account's tasks change, with the account
@@ -46,6 +56,20 @@ class FarmRepository extends ChangeNotifier {
 
   /// Every task of the logged-in account, in the order they were added.
   List<FarmTask> get tasks => List<FarmTask>.unmodifiable(_tasks);
+
+  /// Every diary entry of the logged-in account, in the order they were
+  /// added. The screens sort them by date themselves.
+  List<DiaryEntry> get diary => List<DiaryEntry>.unmodifiable(_diary);
+
+  /// Where photos live. The screens need it to turn a photo into a file.
+  PhotoStore get photos => _photos;
+
+  /// The id of the account whose data is loaded, which names its photo
+  /// folder. Null when nobody is logged in.
+  String? get accountId => _accountId;
+
+  /// The tidy-up that runs at start-up, so a test can wait for it.
+  Future<void> get lastTidy => _lastTidy;
 
   /// Every field of the logged-in account, in the order they were added.
   List<Field> get fields => List<Field>.unmodifiable(_fields);
@@ -79,12 +103,20 @@ class FarmRepository extends ChangeNotifier {
     _fields = load.snapshot.fields;
     _animals = load.snapshot.animals;
     _tasks = load.snapshot.tasks;
+    _diary = load.snapshot.diary;
     // A first run, an upgrade from an older phase or a recovery is written
     // back at once, so the next start reads the current version.
     if (load.needsSave) _write();
     _remindersChanged();
+    // Any photo file no entry points at is left over from a run that was
+    // killed part way, so it goes now rather than piling up.
+    _lastTidy = _photos.removeOrphans(accountId, _allPhotos());
     notifyListeners();
   }
+
+  /// Every photo this account's diary points at.
+  Iterable<PhotoRef> _allPhotos() =>
+      _diary.expand((DiaryEntry entry) => entry.photos);
 
   /// Reads shared_preferences again, then the account's data.
   ///
@@ -106,6 +138,7 @@ class FarmRepository extends ChangeNotifier {
     _fields = load.snapshot.fields;
     _animals = load.snapshot.animals;
     _tasks = load.snapshot.tasks;
+    _diary = load.snapshot.diary;
     if (load.needsSave) _write();
     // A notification button may have finished a repeating task while the
     // app was shut, which makes a new task that needs its own reminder.
@@ -122,6 +155,7 @@ class FarmRepository extends ChangeNotifier {
     _fields = <Field>[];
     _animals = <AnimalGroup>[];
     _tasks = <FarmTask>[];
+    _diary = <DiaryEntry>[];
     // An empty list means "cancel everything", so one account's reminders
     // never fire while another is logged in.
     onRemindersChanged?.call(email, const <FarmTask>[]);
@@ -226,10 +260,15 @@ class FarmRepository extends ChangeNotifier {
 
   /// Removes a field, with every crop and past harvest in it.
   ///
-  /// Tasks linked to it lose the link and become general tasks.
+  /// Tasks linked to it lose the link and become general tasks, and every
+  /// diary entry on one of its crops goes too, photos and all.
   Future<void> deleteField(String fieldId) async {
     _fields = _fields.where((Field field) => field.id != fieldId).toList();
     _unlinkTasks(TaskLinkKind.field, fieldId);
+    await _dropDiary(
+      (DiaryEntry entry) =>
+          entry.owner.isCrop && entry.owner.fieldId == fieldId,
+    );
     await _saveAndTell();
   }
 
@@ -254,7 +293,9 @@ class FarmRepository extends ChangeNotifier {
     return crop;
   }
 
-  /// Removes a crop. Nothing is added to the past harvests.
+  /// Removes a crop, with its diary and the photos in it.
+  ///
+  /// Nothing is added to the past harvests.
   Future<void> deleteCrop({
     required String fieldId,
     required String cropId,
@@ -264,6 +305,12 @@ class FarmRepository extends ChangeNotifier {
       (Field field) => field.copyWith(
         crops: field.crops.where((Crop crop) => crop.id != cropId).toList(),
       ),
+    );
+    await _dropDiary(
+      (DiaryEntry entry) =>
+          entry.owner.isCrop &&
+          entry.owner.id == cropId &&
+          entry.owner.fieldId == fieldId,
     );
     await _saveAndTell();
   }
@@ -281,6 +328,9 @@ class FarmRepository extends ChangeNotifier {
     final Harvest harvest = Harvest(
       id: _newId('harvest'),
       typeId: crop.typeId,
+      // Kept so the crop's diary can still be opened, read-only, from the
+      // Past harvests row.
+      cropId: crop.id,
       plantedOn: crop.plantedOn,
       harvestedOn: AppClock.today(),
       amountKg: amountKg,
@@ -307,8 +357,13 @@ class FarmRepository extends ChangeNotifier {
     _fields = sample.fields;
     _animals = sample.animals;
     _tasks = sample.tasks;
+    _diary = sample.diary;
     await _saveAndTell();
     _remindersChanged();
+    // The sample diary uses only pictures that ship with the app, so the
+    // whole photo folder can go. Clearing a folder is slow and nothing on
+    // screen waits for it, so it runs on its own; tests await lastTidy.
+    _lastTidy = _photos.deleteAccountFolder(accountId);
   }
 
   // ---------------------------------------------------------------- animals
@@ -400,7 +455,7 @@ class FarmRepository extends ChangeNotifier {
     await _saveAndTell();
   }
 
-  /// Removes a group with every record in it.
+  /// Removes a group with every record in it, its diary included.
   ///
   /// Tasks linked to it lose the link and become general tasks.
   Future<void> deleteGroup(String groupId) async {
@@ -408,6 +463,9 @@ class FarmRepository extends ChangeNotifier {
         .where((AnimalGroup group) => group.id != groupId)
         .toList();
     _unlinkTasks(TaskLinkKind.group, groupId);
+    await _dropDiary(
+      (DiaryEntry entry) => !entry.owner.isCrop && entry.owner.id == groupId,
+    );
     await _saveAndTell();
   }
 
@@ -798,6 +856,165 @@ class FarmRepository extends ChangeNotifier {
 
   void _remindersChanged() => onRemindersChanged?.call(_accountEmail, tasks);
 
+  // ------------------------------------------------------------------ diary
+
+  /// The diary entries for one crop or group, newest first.
+  ///
+  /// Two entries on the same day are put newest written first, so an entry
+  /// added today lands above one written earlier today.
+  List<DiaryEntry> diaryFor(DiaryOwner owner) {
+    final List<DiaryEntry> mine = _diary
+        .where((DiaryEntry entry) => entry.owner == owner)
+        .toList();
+    mine.sort((DiaryEntry a, DiaryEntry b) {
+      final int byDate = b.date.compareTo(a.date);
+      return byDate != 0 ? byDate : b.createdAt.compareTo(a.createdAt);
+    });
+    return mine;
+  }
+
+  /// How many entries one crop or group has.
+  int diaryCount(DiaryOwner owner) => diaryFor(owner).length;
+
+  /// The entry with this id, or null when it is gone.
+  DiaryEntry? diaryEntryById(String entryId) {
+    for (final DiaryEntry entry in _diary) {
+      if (entry.id == entryId) return entry;
+    }
+    return null;
+  }
+
+  /// Adds a diary entry and returns it.
+  Future<DiaryEntry> addDiaryEntry({
+    required DiaryOwner owner,
+    required DateTime date,
+    required String note,
+    List<PhotoRef> photos = const <PhotoRef>[],
+    LeafCheckRecord? leafCheck,
+  }) async {
+    final DiaryEntry entry = DiaryEntry(
+      id: _newId('diary'),
+      owner: owner,
+      date: AppClock.dateOnly(date),
+      note: note,
+      photos: List<PhotoRef>.of(photos),
+      leafCheck: leafCheck,
+      createdAt: AppClock.now(),
+    );
+    _diary = <DiaryEntry>[..._diary, entry];
+    await _saveAndTell();
+    return entry;
+  }
+
+  /// Changes an entry, and deletes the files of any photo taken off it.
+  ///
+  /// The files go only once the save has happened, so backing out of the
+  /// form never loses a picture.
+  Future<void> editDiaryEntry({
+    required String entryId,
+    required DateTime date,
+    required String note,
+    required List<PhotoRef> photos,
+  }) async {
+    final DiaryEntry? before = diaryEntryById(entryId);
+    if (before == null) return;
+
+    final Set<String> kept = <String>{
+      for (final PhotoRef photo in photos) photo.value,
+    };
+    final List<PhotoRef> dropped = <PhotoRef>[
+      for (final PhotoRef photo in before.photos)
+        if (!kept.contains(photo.value)) photo,
+    ];
+
+    _diary = <DiaryEntry>[
+      for (final DiaryEntry entry in _diary)
+        if (entry.id == entryId)
+          entry.copyWith(
+            date: AppClock.dateOnly(date),
+            note: note,
+            photos: List<PhotoRef>.of(photos),
+          )
+        else
+          entry,
+    ];
+    await _saveAndTell();
+    await _deletePhotos(dropped);
+  }
+
+  /// Removes an entry and the photos on it.
+  Future<void> deleteDiaryEntry(String entryId) async {
+    final DiaryEntry? entry = diaryEntryById(entryId);
+    if (entry == null) return;
+    _diary = _diary.where((DiaryEntry e) => e.id != entryId).toList();
+    await _saveAndTell();
+    await _deletePhotos(entry.photos);
+  }
+
+  /// Takes one photo off an entry, straight away, and deletes its file.
+  ///
+  /// The viewer uses this: there is no form to save, so the change has to
+  /// happen at once. It goes by position, not by name, because one entry
+  /// may hold the same picture twice.
+  Future<void> removeDiaryPhotoAt({
+    required String entryId,
+    required int at,
+  }) async {
+    final DiaryEntry? entry = diaryEntryById(entryId);
+    if (entry == null || at < 0 || at >= entry.photos.length) return;
+
+    final PhotoRef photo = entry.photos[at];
+    final List<PhotoRef> left = <PhotoRef>[
+      for (int i = 0; i < entry.photos.length; i++)
+        if (i != at) entry.photos[i],
+    ];
+
+    // The last photo of an entry with nothing written on it leaves nothing
+    // worth keeping, so the entry goes with it.
+    if (left.isEmpty && entry.note.trim().isEmpty) {
+      await deleteDiaryEntry(entryId);
+      return;
+    }
+
+    _diary = <DiaryEntry>[
+      for (final DiaryEntry one in _diary)
+        if (one.id == entryId) one.copyWith(photos: left) else one,
+    ];
+    await _saveAndTell();
+
+    // The same picture may still be on the entry in another slot, and
+    // then its file has to stay.
+    final bool stillUsed = left.any((PhotoRef one) => one.value == photo.value);
+    if (!stillUsed) await _deletePhotos(<PhotoRef>[photo]);
+  }
+
+  /// Copies a picture into this account's folder, ready for an entry.
+  Future<PhotoRef?> keepPhoto(File source) async {
+    final String? accountId = _accountId;
+    if (accountId == null) return null;
+    return _photos.copyIn(accountId, source);
+  }
+
+  /// Deletes a photo that was never saved on an entry.
+  Future<void> dropUnsavedPhoto(PhotoRef photo) =>
+      _deletePhotos(<PhotoRef>[photo]);
+
+  /// Removes every entry that matches, with its photo files.
+  Future<void> _dropDiary(bool Function(DiaryEntry entry) matches) async {
+    final List<DiaryEntry> going = _diary.where(matches).toList();
+    if (going.isEmpty) return;
+    _diary = _diary.where((DiaryEntry entry) => !matches(entry)).toList();
+    for (final DiaryEntry entry in going) {
+      await _deletePhotos(entry.photos);
+    }
+  }
+
+  Future<void> _deletePhotos(Iterable<PhotoRef> photos) async {
+    final String? accountId = _accountId;
+    if (accountId == null) return;
+    await _photos.deleteAll(accountId, photos);
+  }
+
   void _replaceGroup(
     String groupId,
     AnimalGroup Function(AnimalGroup group) change,
@@ -836,7 +1053,12 @@ class FarmRepository extends ChangeNotifier {
     if (email == null) return;
     await _storage.save(
       email: email,
-      snapshot: FarmSnapshot(fields: _fields, animals: _animals, tasks: _tasks),
+      snapshot: FarmSnapshot(
+        fields: _fields,
+        animals: _animals,
+        tasks: _tasks,
+        diary: _diary,
+      ),
     );
   }
 }

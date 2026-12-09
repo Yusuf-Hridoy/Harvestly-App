@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../app/app_colors.dart';
 import '../../app/app_routes.dart';
 import '../../app/app_theme.dart';
+import '../../data/diary_models.dart';
 import '../../data/farm_models.dart';
 import '../../data/farm_repository.dart';
 import '../../shared/logic/crop_growth.dart';
@@ -15,6 +16,9 @@ import '../../shared/widgets/app_snackbar.dart';
 import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/missing_item_screen.dart';
 import '../../shared/widgets/stage_chip.dart';
+import '../camera/camera_screen.dart';
+import '../diary/diary_entry_form_screen.dart';
+import '../diary/widgets/diary_entry_card.dart';
 import 'widgets/harvest_dialog.dart';
 
 /// One crop: how far along it is, its dates, and the two actions.
@@ -27,6 +31,9 @@ class CropDetailScreen extends StatefulWidget {
 
   final String fieldId;
   final String cropId;
+
+  /// How many of the newest diary entries Crop detail shows.
+  static const int previewCount = 2;
 
   @override
   State<CropDetailScreen> createState() => _CropDetailScreenState();
@@ -81,9 +88,27 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
     AppSnackbar.showOn(messenger, 'Crop deleted.');
   }
 
-  /// "Tomato in Field 2 · South bed will be removed. You can't undo this."
+  /// "Tomato in Field 2 · South bed and its diary will be removed. You
+  /// can't undo this."
   static String deleteCropMessage({required Crop crop, required Field field}) =>
-      '${crop.name} in ${field.name} will be removed. You can\'t undo this.';
+      '${crop.name} in ${field.name} and its diary will be removed. '
+      "You can't undo this.";
+
+  /// Opens the camera to check a leaf on this crop.
+  Future<void> _leafCheck(Field field, Crop crop) => CameraScreen.open(
+    context,
+    mode: CameraMode.leafCheck,
+    cropName: crop.name,
+    fieldId: field.id,
+    cropId: crop.id,
+  );
+
+  /// Opens an empty diary entry for this crop.
+  Future<void> _addToDiary(Field field, Crop crop) => DiaryEntryFormScreen.open(
+    context,
+    owner: DiaryOwner.crop(fieldId: field.id, cropId: crop.id),
+    title: crop.name,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -170,6 +195,39 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
               ),
             ),
             const SizedBox(height: AppSizes.gap),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: TestId(
+                    TestIds.cropDetailLeafCheckButton,
+                    merge: true,
+                    child: FilledButton.icon(
+                      onPressed: () => _leafCheck(field, crop),
+                      icon: const Icon(Icons.eco_outlined, size: 18),
+                      label: const Text('Leaf check'),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TestId(
+                    TestIds.cropDetailAddDiaryButton,
+                    merge: true,
+                    child: OutlinedButton.icon(
+                      onPressed: () => _addToDiary(field, crop),
+                      icon: const Icon(Icons.book_outlined, size: 18),
+                      label: const Text('Add to diary'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSizes.gap),
+            _DiaryPreview(field: field, crop: crop),
+            const SizedBox(height: AppSizes.gap),
             Card(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -234,6 +292,82 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The diary heading on Crop detail, with the newest two entries.
+class _DiaryPreview extends StatelessWidget {
+  const _DiaryPreview({required this.field, required this.crop});
+
+  final Field field;
+  final Crop crop;
+
+  @override
+  Widget build(BuildContext context) {
+    final FarmRepository repository = context.watch<FarmRepository>();
+    final AppColorSet colors = context.colors;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+
+    final DiaryOwner owner = DiaryOwner.crop(
+      fieldId: field.id,
+      cropId: crop.id,
+    );
+    final List<DiaryEntry> entries = repository.diaryFor(owner);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(child: Text('Diary', style: textTheme.titleMedium)),
+            TestId(
+              TestIds.cropDetailDiarySeeAllLink,
+              merge: true,
+              child: TextButton(
+                onPressed: () =>
+                    context.go(AppRoutes.cropDiary(field.id, crop.id)),
+                child: Text('See all ${entries.length}'),
+              ),
+            ),
+          ],
+        ),
+        if (entries.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 2, 0, 6),
+            child: TestId(
+              TestIds.cropDetailDiaryEmptyText,
+              child: Text(
+                'No diary entries yet.',
+                style: textTheme.bodyMedium?.copyWith(color: colors.textMuted),
+              ),
+            ),
+          )
+        else
+          for (
+            int i = 0;
+            i < entries.length && i < CropDetailScreen.previewCount;
+            i++
+          )
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: DiaryEntryCard(
+                entry: entries[i],
+                number: i + 1,
+                idFor: (String part) => part.isEmpty
+                    ? TestIds.cropDetailDiaryPreview(i + 1)
+                    : '${TestIds.cropDetailDiaryPreview(i + 1)}_$part',
+                onOpen: () => DiaryEntryFormScreen.open(
+                  context,
+                  owner: owner,
+                  title: crop.name,
+                  entryId: entries[i].id,
+                ),
+                onOpenPhoto: (int _) =>
+                    context.go(AppRoutes.cropDiary(field.id, crop.id)),
+              ),
+            ),
+      ],
     );
   }
 }

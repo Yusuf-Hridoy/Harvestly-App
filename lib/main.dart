@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/harvestly_app.dart';
+import 'camera/camera_permission.dart';
+import 'camera/camera_service.dart';
+import 'camera/photo_picker.dart';
 import 'data/demo_accounts.dart';
 import 'data/farm_repository.dart';
 import 'features/login/login_controller.dart';
@@ -44,6 +47,9 @@ Future<void> main() async {
 
   runApp(
     HarvestlyApp(
+      cameraService: DeviceCameraService(),
+      cameraPermission: CameraPermissionGate(prefs: prefs),
+      photoPicker: GalleryPhotoPicker(),
       loginController: LoginController(
         sessionStore,
         startAccount: savedAccount,

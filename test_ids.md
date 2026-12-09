@@ -859,3 +859,241 @@ adb shell am start -W -a android.intent.action.VIEW -d "harvestly://app/tasks/ta
   opening a task and coming back, but not a restart.
 - **Every date in the sample is counted from today**, so the groups, the
   counts and the "Late by" numbers read the same on every run.
+
+## Crop detail and group detail, Phase 5
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `crop_detail_leaf_check_button` | Crop detail | Leaf check | `Button`, clickable | Opens the camera for a leaf check on this crop. |
+| `crop_detail_add_diary_button` | Crop detail | Add to diary | `Button`, clickable | Opens an empty diary entry form for this crop. |
+| `crop_detail_diary_see_all_link` | Crop detail | See all `<n>` | `Button`, clickable | Text reads "See all 3". It is there even at 0 entries. |
+| `crop_detail_diary_empty_text` | Crop detail | "No diary entries yet." | `View` with the text | Only while the crop has no entries. |
+| `crop_detail_diary_preview_<n>` | Crop detail | Preview photo `n` | `View` | Up to three of the newest photos, `n` from 1. |
+| `group_detail_diary_button` | Group detail | Diary | `Button`, clickable | On every animal group, above the tabs. |
+
+## Camera
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `camera_explainer_sheet` | Explainer sheet | Whole sheet | `View` | "Use the camera?" It comes before Android's pop-up, and only while Android has not been asked yet. |
+| `camera_explainer_continue_button` | Explainer sheet | Continue | `Button`, clickable | Closes the sheet and lets Android ask. |
+| `camera_explainer_not_now_button` | Explainer sheet | Not now | `Button`, clickable | Closes the sheet. Android is never asked. |
+| `camera_screen` | Camera | Whole screen | `View` | Dark, full screen, no app bar. |
+| `camera_preview` | Camera | The live picture | `View` | Only once the camera has started. |
+| `camera_guide_box` | Camera | The square guide | `View` | The line under it reads "Fill the box with one leaf" in leaf check mode. |
+| `camera_mode_text` | Camera | Title line | `View` with the text | "Leaf check · Tomato", or "Photo · Tomato" for a diary photo. |
+| `camera_shutter_button` | Camera | Shutter | `View`, clickable | Takes the photo. |
+| `camera_flash_button` | Camera | Flash | `Button`, clickable | Its text is the state: "Flash off", "Flash on", "Flash auto". Each tap steps to the next. |
+| `camera_gallery_button` | Camera | Gallery | `View`, clickable | Opens Android's photo picker instead. |
+| `camera_sample_button` | Camera | Sample | `View`, clickable | Opens the sample photos sheet. Leaf check mode only. |
+| `camera_close_button` | Camera | Close | `Button`, clickable | Leaves without a photo. |
+
+## Camera off screen
+
+Shown in place of the preview when Android says no to the camera.
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `camera_off_screen` | Camera off | Whole screen | `View` | |
+| `camera_off_title_text` | Camera off | Title | `View` with the text | "Camera is off for Harvestly". |
+| `camera_off_message_text` | Camera off | Message | `View` with the text | Says to allow the camera in Android settings. |
+| `camera_off_settings_button` | Camera off | Open Android settings | `Button`, clickable | Opens this app's settings page. Coming back starts the camera by itself if the answer changed. |
+| `camera_off_gallery_button` | Camera off | Gallery | `Button`, clickable | The photo picker needs no camera permission. |
+| `camera_off_sample_button` | Camera off | Sample | `Button`, clickable | Leaf check mode only. |
+| `camera_off_close_button` | Camera off | Close | `Button`, clickable | |
+
+## Sample photos sheet
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `sample_photos_sheet` | Sample sheet | Whole sheet | `View` | "Use a sample photo". The line under it says each sample always gives the same result. |
+| `sample_photo_healthy_option` | Sample sheet | Healthy leaf | `ImageView`, clickable | Always Healthy, 96%. |
+| `sample_photo_spot_option` | Sample sheet | Spotted leaf | `ImageView`, clickable | Always Leaf spot, 82%. |
+| `sample_photo_yellow_option` | Sample sheet | Yellow leaf | `ImageView`, clickable | Always Yellow leaves, 74%. |
+| `sample_photo_pests_option` | Sample sheet | Leaf with holes | `ImageView`, clickable | Always Pests, 88%. |
+
+## Leaf check result
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `leaf_result_screen` | Leaf result | Whole screen | `View` | |
+| `leaf_result_checking_indicator` | Leaf result | Spinner | `View` | Only during the 1.5 second wait, under the words "Checking your leaf…". A dump has to be taken at once to catch it. |
+| `leaf_result_photo` | Leaf result | The photo checked | `ImageView` | |
+| `leaf_result_title_text` | Leaf result | Result name | `View` with the text | "Healthy", "Leaf spot", "Yellow leaves" or "Pests". |
+| `leaf_result_tag_chip` | Leaf result | Tag | `View` with the text | "Looks fine" or "Needs care". |
+| `leaf_result_confidence_text` | Leaf result | Confidence | `View` with the text | "82%". |
+| `leaf_result_confidence_bar` | Leaf result | Confidence bar | `ProgressBar` | Its content description is the number on its own, "82". |
+| `leaf_result_advice_<n>_text` | Leaf result | Advice line `n` | `View` with the text | Three lines, `n` from 1. |
+| `leaf_result_disclaimer_text` | Leaf result | Disclaimer | `View` with the text | "Practice result. Not real plant advice." |
+| `leaf_result_save_button` | Leaf result | Save to diary | `Button`, clickable | Saves the photo and a note, then opens the crop's diary. |
+| `leaf_result_again_button` | Leaf result | Check another leaf | `Button`, clickable | Goes back to the camera. It sits below the fold on a phone screen, so scroll first. |
+| `discard_leaf_check_dialog` | Discard dialog | Whole dialog | `View` | On Back from a result that was never saved. |
+| `discard_leaf_check_dialog_keep_button` | Discard dialog | Keep | `Button`, clickable | Stays on the result. |
+| `discard_leaf_check_dialog_discard_button` | Discard dialog | Discard | `Button`, clickable | Leaves, and the photo file is deleted. |
+
+## Diary
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `diary_screen` | Diary | Whole screen | `View` | The same screen for a crop and for an animal group. |
+| `diary_title_text` | Diary | Title | `View` with the text | "Diary · Tomato". |
+| `diary_count_text` | Diary | Count line | `View` with the text | "4 entries · newest first", or "1 entry · newest first". |
+| `diary_new_entry_button` | Diary | New entry | `Button`, clickable | |
+| `diary_empty_state` | Diary | Empty message | `View` with the text | Only at 0 entries. |
+| `diary_empty_new_button` | Diary | New entry, empty state | `Button`, clickable | Only at 0 entries. |
+| `diary_entry_<n>` | Diary | Entry card `n` | `View` | `n` from 1, newest first. The card merges its parts, so this node carries the whole card's text; a tap on it opens the entry form. |
+| `diary_entry_<n>_date_text` | Diary | Date on card `n` | `View` with the text | "26 Nov 2026". |
+| `diary_entry_<n>_note_text` | Diary | Note on card `n` | `View` with the text | |
+| `diary_entry_<n>_leaf_chip` | Diary | Leaf chip on card `n` | `View` with the text | Only on an entry a leaf check made: "Leaf spot · 82%". |
+| `diary_entry_<n>_photo_<p>` | Diary | Photo `p` on card `n` | `View`, clickable | `p` from 1 to 3. Opens the photo viewer at that photo. |
+
+## Diary entry form
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `diary_form_screen` | Entry form | Whole screen | `View` | |
+| `diary_form_title_text` | Entry form | Title | `View` with the text | "New diary entry" or "Edit diary entry". |
+| `diary_form_date_input` | Entry form | Date | `Button`, clickable | Opens Flutter's date picker. Reads "25 Nov 2026". |
+| `diary_form_leaf_chip` | Entry form | Leaf chip | `View` with the text | Only on an entry a leaf check made. It cannot be edited. |
+| `diary_form_note_input` | Entry form | Note | `EditText`, clickable | Up to 300 characters. |
+| `diary_form_note_counter_text` | Entry form | Counter | `View` with the text | "26/300". |
+| `diary_form_note_error_text` | Entry form | Error | `View` with the text | "Add a note or a photo." Only after Save with nothing filled in. |
+| `diary_form_photos_count_text` | Entry form | Photos line | `View` with the text | "Photos · 1 of 3". |
+| `diary_form_photo_<n>` | Entry form | Photo `n` | `ImageView` | `n` from 1 to 3. |
+| `diary_form_photo_<n>_remove_button` | Entry form | Remove photo `n` | `Button`, clickable | Takes it off the form. The file itself goes only when Save is pressed. |
+| `diary_form_add_photo_tile` | Entry form | Add photo tile | `View`, clickable | Opens the photo source sheet. Gone once there are three photos. |
+| `diary_form_camera_button` | Entry form | Camera | `Button`, clickable | Straight to the camera. |
+| `diary_form_gallery_button` | Entry form | Gallery | `Button`, clickable | Straight to Android's photo picker. |
+| `diary_form_save_button` | Entry form | Save entry | `Button`, clickable | |
+| `diary_form_cancel_button` | Entry form | Cancel | `Button`, clickable | Asks before dropping changes, through the shared `discard_dialog`. |
+| `diary_form_delete_button` | Entry form | Delete entry | `Button`, clickable | Only while editing. Asks through `delete_entry_dialog`. |
+| `photo_source_sheet` | Photo source sheet | Whole sheet | `View` | "Add a photo". |
+| `photo_source_camera_option` | Photo source sheet | Camera | `View`, clickable | |
+| `photo_source_gallery_option` | Photo source sheet | Gallery | `View`, clickable | |
+
+## Photo viewer
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `photo_viewer_screen` | Viewer | Whole screen | `View` | Full screen on black. |
+| `photo_viewer_page_<n>` | Viewer | Page `n` | `View` | `n` from 1. Its content description is the zoom, "1.0x" or "2.5x", which is how a test reads the zoom level. |
+| `photo_viewer_counter_text` | Viewer | Counter | `View` with the text | "2 of 3". |
+| `photo_viewer_dots` | Viewer | Dots | `View` | Only with more than one photo. |
+| `photo_viewer_caption_text` | Viewer | Caption | `View` with the text | "26 Nov 2026 · Tomato". |
+| `photo_viewer_hint_text` | Viewer | Hint line | `View` with the text | "Swipe for next · Pinch or double-tap to zoom · Swipe down to close". |
+| `photo_viewer_delete_button` | Viewer | Delete photo | `Button`, clickable | Asks through `delete_photo_dialog`. |
+| `photo_viewer_close_button` | Viewer | Close | `Button`, clickable | |
+| `photo_missing_tile` | Viewer, entry form | "Photo missing" | `View` with the text | In place of a photo whose file is gone. A diary card merges it away, so look for it in the viewer or on the entry form. |
+
+## Delete dialogs, Phase 5
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `delete_entry_dialog` | Delete entry | Whole dialog | `View` | |
+| `delete_entry_dialog_message_text` | Delete entry | Message | `View` with the text | "This entry and its photos will be removed. You can't undo this." |
+| `delete_entry_dialog_cancel_button` | Delete entry | Cancel | `Button`, clickable | |
+| `delete_entry_dialog_confirm_button` | Delete entry | Delete | `Button`, clickable | |
+| `delete_photo_dialog` | Delete photo | Whole dialog | `View` | |
+| `delete_photo_dialog_message_text` | Delete photo | Message | `View` with the text | "It will be removed from this entry. You can't undo this." |
+| `delete_photo_dialog_cancel_button` | Delete photo | Cancel | `Button`, clickable | |
+| `delete_photo_dialog_confirm_button` | Delete photo | Delete | `Button`, clickable | |
+
+## System UI, Phase 5
+
+**The camera permission pop-up** — `docs/ui-dumps/system_camera_permission.xml`,
+package `com.google.android.permissioncontroller`:
+
+| What | How to find it |
+| --- | --- |
+| The question | `com.android.permissioncontroller:id/permission_message`, text "Allow Harvestly to take pictures and record video?" |
+| While using the app | `com.android.permissioncontroller:id/permission_allow_foreground_only_button` |
+| Only this time | `com.android.permissioncontroller:id/permission_allow_one_time_button` |
+| Don't allow | `com.android.permissioncontroller:id/permission_deny_button` |
+| Don't allow, when asked again | `com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button` |
+
+The camera pop-up has three buttons, not the two the notification one has, and
+on the second ask the Don't allow button changes its ID to the
+`..._dont_ask_again_...` one. Handle both.
+
+**Android's photo picker** — `docs/ui-dumps/system_photo_picker.xml`, package
+`com.google.android.photopicker`. It is a Compose screen, so almost nothing in
+it carries a resource-id. Photos are found by content description, which reads
+"Photo taken on <date>", newest first. Picking more than one needs the **Done**
+button at the bottom, while a single pick closes the picker on the tap.
+
+Give or take away the camera from a test with:
+
+```
+adb shell pm grant com.harvestly.app android.permission.CAMERA
+adb shell pm revoke com.harvestly.app android.permission.CAMERA
+```
+
+Put a photo on the emulator for the picker, and make Android notice it:
+
+```
+adb push leaf.jpg /sdcard/Pictures/leaf.jpg
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/leaf.jpg
+```
+
+Photos Harvestly saves live in its own folder, one per account. On a debug
+build they can be listed with:
+
+```
+adb shell run-as com.harvestly.app ls -l app_flutter/photos/<accountId>
+```
+
+The account ID is the part of the email before the `@`, so the farmer account
+is `app_flutter/photos/farmer`. A release build refuses `run-as`.
+
+## Deep links, Phase 5
+
+Two longer links were added. Everything in the Deep links part above still
+holds.
+
+| Link | Opens |
+| --- | --- |
+| `harvestly://app/animals/<groupId>/diary` | That group's diary |
+| `harvestly://app/fields/<fieldId>/crops/<cropId>/diary` | That crop's diary |
+
+A crop's diary opens even when the crop has been harvested. Wrong IDs fall
+back the way they did before: a missing group goes to `/animals`, a missing
+field or crop to `/fields`.
+
+## Notes for Phase 5 testers
+
+- **Leaf check is a practice feature.** Nothing is sent anywhere and no
+  picture is really read. The four sample photos always give the same result,
+  and any other photo is read from the bytes of the file: the result is
+  `sha256(bytes)[0] % 4` and the confidence `60 + sha256(bytes)[1] % 36`. The
+  same file always gives the same answer, which is what makes a test
+  repeatable, but two different photos of one leaf will not agree.
+- **The 1.5 second check is real time.** `leaf_result_checking_indicator` is
+  on screen for about 1.5 seconds, so anything looking for the result has to
+  wait it out.
+- **The explainer sheet only comes once.** After Android has been asked, the
+  sheet stops appearing and the camera button goes straight to the preview or
+  to the Camera off screen. `adb shell pm revoke` takes the permission away
+  but does not bring the sheet back; `adb shell pm clear com.harvestly.app`
+  does.
+- **Android asks twice at most.** Don't allow, then Don't allow again, and
+  from then on Harvestly goes straight to Camera off with no pop-up.
+- **The camera starts by itself after a change in Android settings.** The
+  Camera off screen asks Android again when the app comes back to the front,
+  and only then. It never opens the pop-up twice in a row by itself.
+- **The zoom level is readable.** `photo_viewer_page_<n>` carries "1.0x" or
+  "2.5x" as its content description. While a photo is zoomed in, a swipe left
+  or right pans the photo instead of changing the page, and swipe down to
+  close works only at 1.0x.
+- **Two taps in one `adb shell` are too close to be a double-tap.** They land
+  about 25 ms apart, under Flutter's 40 ms minimum, so the second is ignored.
+  Put `sleep 0.12` between them.
+- **Photos are files, not data in the store.** The store keeps only the file
+  name. A photo taken but never saved is deleted the next time the account is
+  opened, so a killed app leaves nothing behind. Deleting an entry deletes its
+  photos, unless another entry still uses the same file. "Reset demo data"
+  empties the account's folder.
+- **Saved data is at version 4 now.** The account key `farm_data_<email>`
+  holds `{"schemaVersion": 4, "fields": [...], "animals": [...],
+  "tasks": [...], "diary": [...]}`. Phase 4 data is upgraded the first time
+  Phase 5 opens it, and three sample diary entries are added. See
+  `docs/upgrade-test.md`.

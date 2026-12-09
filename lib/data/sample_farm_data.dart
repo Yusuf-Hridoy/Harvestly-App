@@ -1,5 +1,6 @@
 import '../shared/logic/app_clock.dart';
 import 'animal_models.dart';
+import 'diary_models.dart';
 import 'farm_models.dart';
 import 'task_models.dart';
 
@@ -437,6 +438,76 @@ class SampleFarmData {
       dueAt: _at(0, 9, 0),
       link: _group('group-1'),
       doneAt: _at(0, 9, 0),
+    ),
+  ];
+
+  /// The diary entries an account starts with.
+  ///
+  /// They only use the pictures that ship with the app, so nothing has to
+  /// be on disk for them and no sample photo can ever go missing.
+  static List<DiaryEntry> startingDiary(String accountId) {
+    switch (accountId) {
+      case 'farmer':
+        return _farmerDiary();
+      case 'poultry':
+        return _poultryDiary();
+      default:
+        return <DiaryEntry>[];
+    }
+  }
+
+  /// A moment on a past day, used as the "written at" time of a sample
+  /// entry so the order never wobbles.
+  static DateTime _writtenAt(int daysAgo, int hour) {
+    final DateTime day = _back(daysAgo);
+    return DateTime(day.year, day.month, day.day, hour);
+  }
+
+  static List<DiaryEntry> _farmerDiary() => <DiaryEntry>[
+    DiaryEntry(
+      id: 'diary-1',
+      owner: const DiaryOwner.crop(fieldId: 'field-2', cropId: 'crop-4'),
+      date: _back(5),
+      note: 'Brown spots on lower leaves. Removed 4 leaves.',
+      photos: const <PhotoRef>[PhotoRef.sample('leaf_spot.png')],
+      leafCheck: const LeafCheckRecord(result: 'spot', confidence: 82),
+      createdAt: _writtenAt(5, 9),
+    ),
+    DiaryEntry(
+      id: 'diary-2',
+      owner: const DiaryOwner.crop(fieldId: 'field-2', cropId: 'crop-4'),
+      date: _back(13),
+      note: 'First flowers. Added stakes to all 40 plants.',
+      photos: const <PhotoRef>[
+        PhotoRef.sample('leaf_healthy.png'),
+        PhotoRef.sample('leaf_healthy.png'),
+        PhotoRef.sample('leaf_yellow.png'),
+      ],
+      createdAt: _writtenAt(13, 17),
+    ),
+    DiaryEntry(
+      id: 'diary-3',
+      owner: const DiaryOwner.crop(fieldId: 'field-2', cropId: 'crop-4'),
+      date: _back(53),
+      note: 'Planted 40 seedlings in two rows.',
+      createdAt: _writtenAt(53, 8),
+    ),
+    DiaryEntry(
+      id: 'diary-4',
+      owner: const DiaryOwner.group('group-1'),
+      date: _back(2),
+      note: 'New feeder put up. Hens took to it in a day.',
+      createdAt: _writtenAt(2, 16),
+    ),
+  ];
+
+  static List<DiaryEntry> _poultryDiary() => <DiaryEntry>[
+    DiaryEntry(
+      id: 'diary-1',
+      owner: const DiaryOwner.group('group-1'),
+      date: _back(1),
+      note: 'Two hens look tired. Watching them.',
+      createdAt: _writtenAt(1, 10),
     ),
   ];
 }

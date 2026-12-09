@@ -66,4 +66,11 @@ class AppRoutes {
   /// The login screen, with the path to open once the user is in.
   static String loginFrom(String path) =>
       '$login?$fromQuery=${Uri.encodeComponent(path)}';
+
+  /// The diary of one crop.
+  static String cropDiary(String fieldId, String cropId) =>
+      '/fields/$fieldId/crops/$cropId/diary';
+
+  /// The diary of one animal group.
+  static String groupDiary(String groupId) => '/animals/$groupId/diary';
 }

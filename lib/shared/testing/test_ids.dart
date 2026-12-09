@@ -668,6 +668,170 @@ class TestIds {
   static const String settingsTestNotificationButton =
       'settings_test_notification_button';
 
+  // ================================================================ Phase 5
+  // Camera, leaf check and the diary.
+
+  // Crop detail, the diary part.
+  static const String cropDetailLeafCheckButton =
+      'crop_detail_leaf_check_button';
+  static const String cropDetailAddDiaryButton = 'crop_detail_add_diary_button';
+  static const String cropDetailDiarySeeAllLink =
+      'crop_detail_diary_see_all_link';
+  static const String cropDetailDiaryEmptyText = 'crop_detail_diary_empty_text';
+
+  /// One of the newest two entries shown on Crop detail, counting from 1.
+  ///
+  /// These have their own name so they never clash with the cards on the
+  /// Diary screen itself.
+  static String cropDetailDiaryPreview(int number) =>
+      'crop_detail_diary_preview_$number';
+
+  // Group detail.
+  static const String groupDetailDiaryButton = 'group_detail_diary_button';
+
+  // The sheet that explains why Harvestly wants the camera.
+  static const String cameraExplainerSheet = 'camera_explainer_sheet';
+  static const String cameraExplainerContinueButton =
+      'camera_explainer_continue_button';
+  static const String cameraExplainerNotNowButton =
+      'camera_explainer_not_now_button';
+
+  // Camera.
+  static const String cameraScreen = 'camera_screen';
+  static const String cameraCloseButton = 'camera_close_button';
+  static const String cameraModeText = 'camera_mode_text';
+  static const String cameraFlashButton = 'camera_flash_button';
+  static const String cameraPreview = 'camera_preview';
+  static const String cameraGuideBox = 'camera_guide_box';
+  static const String cameraGalleryButton = 'camera_gallery_button';
+  static const String cameraShutterButton = 'camera_shutter_button';
+  static const String cameraSampleButton = 'camera_sample_button';
+
+  // Shown instead of the camera when Android will not give it.
+  static const String cameraOffScreen = 'camera_off_screen';
+  static const String cameraOffTitleText = 'camera_off_title_text';
+  static const String cameraOffMessageText = 'camera_off_message_text';
+  static const String cameraOffSettingsButton = 'camera_off_settings_button';
+  static const String cameraOffGalleryButton = 'camera_off_gallery_button';
+  static const String cameraOffSampleButton = 'camera_off_sample_button';
+  static const String cameraOffCloseButton = 'camera_off_close_button';
+
+  // The four pictures that ship with the app.
+  static const String samplePhotosSheet = 'sample_photos_sheet';
+  static const String samplePhotoHealthyOption = 'sample_photo_healthy_option';
+  static const String samplePhotoSpotOption = 'sample_photo_spot_option';
+  static const String samplePhotoYellowOption = 'sample_photo_yellow_option';
+  static const String samplePhotoPestsOption = 'sample_photo_pests_option';
+
+  // Leaf check result.
+  static const String leafResultScreen = 'leaf_result_screen';
+  static const String leafResultPhoto = 'leaf_result_photo';
+  static const String leafResultCheckingIndicator =
+      'leaf_result_checking_indicator';
+  static const String leafResultTitleText = 'leaf_result_title_text';
+  static const String leafResultTagChip = 'leaf_result_tag_chip';
+  static const String leafResultConfidenceText = 'leaf_result_confidence_text';
+  static const String leafResultConfidenceBar = 'leaf_result_confidence_bar';
+  static const String leafResultDisclaimerText = 'leaf_result_disclaimer_text';
+  static const String leafResultSaveButton = 'leaf_result_save_button';
+  static const String leafResultAgainButton = 'leaf_result_again_button';
+
+  /// One of the three "What to do" lines, counting from 1.
+  static String leafResultAdvice(int number) =>
+      'leaf_result_advice_${number}_text';
+
+  // Discard a leaf check.
+  static const String discardLeafCheckDialog = 'discard_leaf_check_dialog';
+  static const String discardLeafCheckDialogKeepButton =
+      'discard_leaf_check_dialog_keep_button';
+  static const String discardLeafCheckDialogDiscardButton =
+      'discard_leaf_check_dialog_discard_button';
+
+  // Diary.
+  static const String diaryScreen = 'diary_screen';
+  static const String diaryTitleText = 'diary_title_text';
+  static const String diaryCountText = 'diary_count_text';
+  static const String diaryNewEntryButton = 'diary_new_entry_button';
+  static const String diaryEmptyState = 'diary_empty_state';
+  static const String diaryEmptyNewButton = 'diary_empty_new_button';
+
+  /// Entry card `number`, newest first, counting from 1.
+  static String diaryEntry(int number) => 'diary_entry_$number';
+
+  /// The date on entry card `number`.
+  static String diaryEntryDate(int number) => 'diary_entry_${number}_date_text';
+
+  /// The note on entry card `number`.
+  static String diaryEntryNote(int number) => 'diary_entry_${number}_note_text';
+
+  /// The leaf check chip on entry card `number`, only when it has one.
+  static String diaryEntryLeafChip(int number) =>
+      'diary_entry_${number}_leaf_chip';
+
+  /// Photo `photo` on entry card `number`, both counting from 1.
+  static String diaryEntryPhoto(int number, int photo) =>
+      'diary_entry_${number}_photo_$photo';
+
+  // Add and edit a diary entry.
+  static const String diaryFormScreen = 'diary_form_screen';
+  static const String diaryFormTitleText = 'diary_form_title_text';
+  static const String diaryFormDateInput = 'diary_form_date_input';
+  static const String diaryFormLeafChip = 'diary_form_leaf_chip';
+  static const String diaryFormNoteInput = 'diary_form_note_input';
+  static const String diaryFormNoteCounterText = 'diary_form_note_counter_text';
+  static const String diaryFormNoteErrorText = 'diary_form_note_error_text';
+  static const String diaryFormPhotosCountText = 'diary_form_photos_count_text';
+  static const String diaryFormAddPhotoTile = 'diary_form_add_photo_tile';
+  static const String diaryFormCameraButton = 'diary_form_camera_button';
+  static const String diaryFormGalleryButton = 'diary_form_gallery_button';
+  static const String diaryFormSaveButton = 'diary_form_save_button';
+  static const String diaryFormCancelButton = 'diary_form_cancel_button';
+  static const String diaryFormDeleteButton = 'diary_form_delete_button';
+
+  /// Photo `number` on the form, counting from 1.
+  static String diaryFormPhoto(int number) => 'diary_form_photo_$number';
+
+  /// The small cross on photo `number`.
+  static String diaryFormPhotoRemove(int number) =>
+      'diary_form_photo_${number}_remove_button';
+
+  // Camera or Gallery.
+  static const String photoSourceSheet = 'photo_source_sheet';
+  static const String photoSourceCameraOption = 'photo_source_camera_option';
+  static const String photoSourceGalleryOption = 'photo_source_gallery_option';
+
+  // Photo viewer.
+  static const String photoViewerScreen = 'photo_viewer_screen';
+  static const String photoViewerCloseButton = 'photo_viewer_close_button';
+  static const String photoViewerCounterText = 'photo_viewer_counter_text';
+  static const String photoViewerDeleteButton = 'photo_viewer_delete_button';
+  static const String photoViewerDots = 'photo_viewer_dots';
+  static const String photoViewerCaptionText = 'photo_viewer_caption_text';
+  static const String photoViewerHintText = 'photo_viewer_hint_text';
+
+  /// Photo `number` in the viewer, counting from 1.
+  ///
+  /// Its accessible value is the zoom, "1.0x" to "4.0x", so a test can read
+  /// how far in the photo is without a label on screen.
+  static String photoViewerPage(int number) => 'photo_viewer_page_$number';
+
+  // Delete an entry or one photo.
+  static const String deleteEntryDialog = 'delete_entry_dialog';
+  static const String deleteEntryDialogMessageText =
+      'delete_entry_dialog_message_text';
+  static const String deleteEntryDialogCancelButton =
+      'delete_entry_dialog_cancel_button';
+  static const String deleteEntryDialogConfirmButton =
+      'delete_entry_dialog_confirm_button';
+  static const String deletePhotoDialog = 'delete_photo_dialog';
+  static const String deletePhotoDialogMessageText =
+      'delete_photo_dialog_message_text';
+  static const String deletePhotoDialogCancelButton =
+      'delete_photo_dialog_cancel_button';
+  static const String deletePhotoDialogConfirmButton =
+      'delete_photo_dialog_confirm_button';
+
   // Shared.
+  static const String photoMissingTile = 'photo_missing_tile';
   static const String appSnackbarText = 'app_snackbar_text';
 }

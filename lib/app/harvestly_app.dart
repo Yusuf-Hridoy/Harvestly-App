@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../camera/camera_permission.dart';
+import '../camera/camera_service.dart';
+import '../camera/photo_picker.dart';
 import '../data/demo_accounts.dart';
 import '../data/farm_repository.dart';
 import '../data/task_models.dart';
@@ -25,6 +28,9 @@ class HarvestlyApp extends StatefulWidget {
     required this.themeController,
     required this.farmRepository,
     required this.notifications,
+    required this.cameraService,
+    required this.cameraPermission,
+    required this.photoPicker,
     required this.appVersion,
   });
 
@@ -32,6 +38,13 @@ class HarvestlyApp extends StatefulWidget {
   final ThemeController themeController;
   final FarmRepository farmRepository;
   final NotificationService notifications;
+
+  /// The camera, the flag that remembers whether Android has been asked,
+  /// and the gallery picker. All three are swapped for fakes in tests.
+  final CameraService cameraService;
+  final CameraPermissionGate cameraPermission;
+  final PhotoPicker photoPicker;
+
   final AppVersion appVersion;
 
   @override
@@ -147,6 +160,9 @@ class _HarvestlyAppState extends State<HarvestlyApp>
           value: widget.farmRepository,
         ),
         Provider<NotificationService>.value(value: widget.notifications),
+        Provider<CameraService>.value(value: widget.cameraService),
+        Provider<CameraPermissionGate>.value(value: widget.cameraPermission),
+        Provider<PhotoPicker>.value(value: widget.photoPicker),
         Provider<AppVersion>.value(value: widget.appVersion),
       ],
       child: Consumer<ThemeController>(

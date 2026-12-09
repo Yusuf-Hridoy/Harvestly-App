@@ -49,7 +49,7 @@ class AnimalsScreen extends StatefulWidget {
 
   /// The message inside the delete dialog.
   static String deleteGroupMessage(AnimalGroup group) =>
-      '${group.name} and all its records will be removed. '
+      '${group.name} and all its records and its diary will be removed. '
       "You can't undo this.";
 
   /// Asks before deleting, then deletes. Shared with the group form, so both

@@ -86,6 +86,7 @@ class Harvest {
   const Harvest({
     required this.id,
     required this.typeId,
+    this.cropId,
     required this.plantedOn,
     required this.harvestedOn,
     required this.amountKg,
@@ -94,6 +95,7 @@ class Harvest {
   factory Harvest.fromJson(Map<String, dynamic> json) => Harvest(
     id: json['id'] as String,
     typeId: json['typeId'] as String,
+    cropId: json['cropId'] as String?,
     plantedOn: DateTime.parse(json['plantedOn'] as String),
     harvestedOn: DateTime.parse(json['harvestedOn'] as String),
     amountKg: (json['amountKg'] as num).toDouble(),
@@ -101,6 +103,14 @@ class Harvest {
 
   final String id;
   final String typeId;
+
+  /// The crop this was picked from.
+  ///
+  /// Phase 5 keeps a harvested crop's diary, and the diary is filed under
+  /// the crop id, so the harvest has to remember which crop it was. Older
+  /// saved harvests have none and simply show an empty diary.
+  final String? cropId;
+
   final DateTime plantedOn;
   final DateTime harvestedOn;
 
@@ -113,6 +123,7 @@ class Harvest {
   Map<String, dynamic> toJson() => <String, dynamic>{
     'id': id,
     'typeId': typeId,
+    if (cropId != null) 'cropId': cropId,
     'plantedOn': AppClock.dateOnly(plantedOn).toIso8601String(),
     'harvestedOn': AppClock.dateOnly(harvestedOn).toIso8601String(),
     'amountKg': amountKg,

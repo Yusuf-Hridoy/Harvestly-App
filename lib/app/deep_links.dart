@@ -19,13 +19,22 @@ class DeepLinks {
   /// Shown when a link points at nothing Harvestly knows.
   static const String badLinkMessage = "That link doesn't work.";
 
-  /// The paths a link may open, each with how many parts it has.
+  /// The paths a link may open, each saying whether an item id may follow.
   static const Map<String, bool> _listsThatTakeAnId = <String, bool>{
     'home': false,
     'fields': true,
     'animals': true,
     'tasks': true,
   };
+
+  /// The longer paths a link may open, written out as their whole shape.
+  ///
+  /// A diary sits deeper than the two parts the lists above allow, so each
+  /// one is spelled out here, with `*` where an id goes.
+  static const List<List<String>> _longPaths = <List<String>>[
+    <String>['animals', '*', 'diary'],
+    <String>['fields', '*', 'crops', '*', 'diary'],
+  ];
 
   /// Path parts that are screens of their own, never an item id.
   static const Set<String> _notAnId = <String>{'new', 'edit'};
@@ -53,7 +62,11 @@ class DeepLinks {
     final List<String> parts = uri.pathSegments
         .where((String part) => part.isNotEmpty)
         .toList();
-    if (parts.isEmpty || parts.length > 2) return null;
+    if (parts.isEmpty) return null;
+
+    if (parts.length > 2) {
+      return _matchesLongPath(parts) ? '/${parts.join('/')}' : null;
+    }
 
     final bool? takesId = _listsThatTakeAnId[parts.first];
     if (takesId == null) return null;
@@ -69,5 +82,23 @@ class DeepLinks {
       return path;
     }
     return '$path?${AppRoutes.tabQuery}=${Uri.encodeComponent(tab)}';
+  }
+
+  /// Whether these parts are one of the longer paths, such as a diary.
+  static bool _matchesLongPath(List<String> parts) {
+    for (final List<String> shape in _longPaths) {
+      if (shape.length != parts.length) continue;
+      bool fits = true;
+      for (int i = 0; i < shape.length; i++) {
+        if (shape[i] == '*') {
+          // An id, which may be anything except a screen of its own.
+          if (_notAnId.contains(parts[i])) fits = false;
+        } else if (shape[i] != parts[i]) {
+          fits = false;
+        }
+      }
+      if (fits) return true;
+    }
+    return false;
   }
 }

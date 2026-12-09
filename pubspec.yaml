@@ -2,18 +2,21 @@ name: harvestly
 description: "Harvestly - a farm manager practice app for mobile test automation."
 publish_to: 'none'
 
-version: 0.4.0+4
+version: 0.5.0+5
 
 environment:
   sdk: ^3.14.0
 
 dependencies:
+  camera: ^0.12.2
   flutter:
     sdk: flutter
   flutter_local_notifications: ^23.0.4
   go_router: ^18.1.4
+  image_picker: ^1.2.4
   material_ui: ^1.11.1
   package_info_plus: ^10.2.2
+  path_provider: ^2.1.6
   provider: ^6.1.5+1
   shared_preferences: ^2.5.6
   timezone: ^0.11.2
@@ -25,6 +28,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/samples/
 
   fonts:
     - family: SpaceGrotesk

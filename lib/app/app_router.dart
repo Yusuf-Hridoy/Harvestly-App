@@ -5,6 +5,7 @@ import '../features/animals/animals_screen.dart';
 import '../features/animals/group_detail_screen.dart';
 import '../features/animals/group_form_screen.dart';
 import '../features/crops/crop_detail_screen.dart';
+import '../features/diary/diary_screen.dart';
 import '../features/crops/crop_form_screen.dart';
 import '../features/fields/field_detail_screen.dart';
 import '../features/fields/field_form_screen.dart';
@@ -136,6 +137,18 @@ GoRoute _fieldsRoute() {
             builder: (BuildContext context, GoRouterState state) =>
                 CropFormScreen(fieldId: _fieldId(state)),
           ),
+          // The diary sits beside the crop, not inside it: go_router builds
+          // every screen in a route's chain, so as a child it would build
+          // Crop detail first, and a harvested crop has none, which would
+          // send the user straight back to the field.
+          GoRoute(
+            path: 'crops/:${AppRoutes.cropIdParam}/diary',
+            builder: (BuildContext context, GoRouterState state) =>
+                CropDiaryScreen(
+                  fieldId: _fieldId(state),
+                  cropId: state.pathParameters[AppRoutes.cropIdParam] ?? '',
+                ),
+          ),
           GoRoute(
             path: 'crops/:${AppRoutes.cropIdParam}',
             builder: (BuildContext context, GoRouterState state) =>
@@ -165,6 +178,13 @@ GoRoute _animalsRoute() {
         path: 'new',
         builder: (BuildContext context, GoRouterState state) =>
             const GroupFormScreen(),
+      ),
+      // Beside the group, not inside it, for the same reason as the crop's
+      // diary: a chain would build Group detail first.
+      GoRoute(
+        path: ':${AppRoutes.groupIdParam}/diary',
+        builder: (BuildContext context, GoRouterState state) =>
+            GroupDiaryScreen(groupId: _groupId(state)),
       ),
       GoRoute(
         path: ':${AppRoutes.groupIdParam}',

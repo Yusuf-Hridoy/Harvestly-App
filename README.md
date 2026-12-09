@@ -1,7 +1,8 @@
 # Harvestly
 
 Harvestly is a small farm manager app for Android: fields, crops, flocks and
-herds, eggs and milk, tasks with real Android reminders, and money. It is a
+herds, eggs and milk, tasks with real Android reminders, leaf checks from
+the camera and a photo diary. It is a
 practice app for mobile test automation with Appium, not a real product.
 Every element a test needs has a stable test ID.
 
@@ -32,6 +33,13 @@ Every element a test needs has a stable test ID.
 | Reminder explainer | ![Reminder explainer, light](docs/screenshots/reminder-explainer-light.png) | ![Reminder explainer, dark](docs/screenshots/reminder-explainer-dark.png) |
 | Settings, notifications | ![Settings notifications, light](docs/screenshots/settings-notifications-light.png) | ![Settings notifications, dark](docs/screenshots/settings-notifications-dark.png) |
 | A reminder in the shade | ![Reminder in the shade](docs/screenshots/notification-shade.png) | |
+| Camera | ![Camera, light](docs/screenshots/camera-light.png) | ![Camera, dark](docs/screenshots/camera-dark.png) |
+| Sample photos | ![Sample photos, light](docs/screenshots/sample-photos-light.png) | ![Sample photos, dark](docs/screenshots/sample-photos-dark.png) |
+| Leaf check result | ![Leaf check result, light](docs/screenshots/leaf-result-light.png) | ![Leaf check result, dark](docs/screenshots/leaf-result-dark.png) |
+| Camera off | ![Camera off, light](docs/screenshots/camera-off-light.png) | ![Camera off, dark](docs/screenshots/camera-off-dark.png) |
+| Diary | ![Diary, light](docs/screenshots/diary-light.png) | ![Diary, dark](docs/screenshots/diary-dark.png) |
+| Diary entry form | ![Diary entry form, light](docs/screenshots/diary-entry-form-light.png) | ![Diary entry form, dark](docs/screenshots/diary-entry-form-dark.png) |
+| Photo viewer | ![Photo viewer, light](docs/screenshots/photo-viewer-light.png) | ![Photo viewer, dark](docs/screenshots/photo-viewer-dark.png) |
 
 ## Download the app
 
@@ -126,6 +134,37 @@ Settings has a Notifications part that reads Android's real answer, with a
 way into Android's own page when they are off, and a test notification that
 arrives 10 seconds later.
 
+## Camera, leaf check and diary
+
+Every crop and every animal group has a **Diary**: short notes with up to
+three photos each, newest first. A photo comes from the camera or from the
+phone's own gallery, and tapping one opens it full screen, where you can
+pinch or double-tap to zoom, swipe between the photos of that entry, and
+swipe down to close.
+
+Crop detail also has a **Leaf check**. It opens the camera on a square guide,
+you take a picture of one leaf, and a second and a half later Harvestly shows
+a result: Healthy, Leaf spot, Yellow leaves or Pests, with a confidence, three
+lines of advice and a button that saves the photo and a note straight into the
+crop's diary.
+
+**Leaf check is a practice feature.** It is not plant science. Nothing leaves
+the phone, no picture is really looked at, and the answer is worked out from
+the bytes of the photo file, so the same photo always gives the same answer.
+Four sample photos are built in for tests, each with a fixed result: Healthy
+96%, Leaf spot 82%, Yellow leaves 74% and Pests 88%. Every result screen says
+so in plain words.
+
+The first time the camera is needed, Harvestly explains why before Android
+asks. If the answer is no, a **Camera is off** screen takes the preview's
+place, with a way into Android's settings and the gallery and samples still
+working. Coming back from those settings starts the camera by itself.
+
+Photos are kept in the app's own folder, one folder per account, and the
+store holds only the file name. A photo taken but never saved is cleared away
+the next time the account is opened, deleting an entry deletes its photos,
+and "Reset demo data" empties the folder.
+
 ## Deep links
 
 A link that starts with `harvestly://app/` opens a screen from outside the
@@ -138,7 +177,7 @@ adb shell am start -W -a android.intent.action.VIEW \
 ```
 
 Home, the Fields and Animals lists, one field, one group with a tab, the
-Tasks list and one task all have a link. Anything else opens Home and says
+Tasks list, one task, a crop's diary and a group's diary all have a link. Anything else opens Home and says
 the link does not work. Logged out, the link waits at the login screen and
 opens once you are in. The full list is in
 [test_ids.md](test_ids.md#deep-links).
@@ -280,7 +319,22 @@ Things worth knowing before you write tests:
   the text inside it, or Android hands back a clipped card with no children.
 - Every tab of a group keeps its own scroll position, and the URL follows the
   tab, so `/animals/<id>?tab=health` opens straight on Health.
-- **Reset demo data** now puts the animal groups back as well as the fields.
+- **Reset demo data** now puts the animal groups back as well as the fields,
+  and the tasks and the diary with them. It also empties that account's photo
+  folder.
+- The camera asks Android once. After **Don't allow** twice, Harvestly goes
+  straight to the Camera off screen with no pop-up. `adb shell pm grant` and
+  `pm revoke` set the answer from a test, and `adb shell pm clear` brings the
+  explainer sheet back.
+- Leaf check waits about 1.5 seconds before the result, with
+  `leaf_result_checking_indicator` on screen. The four sample photos always
+  give the same result, and any other photo gives the same answer every time
+  it is used.
+- In the photo viewer the zoom is readable: `photo_viewer_page_<n>` carries
+  "1.0x" or "2.5x" as its content description. Swipe down to close works only
+  at 1.0x.
+- Android's photo picker is a Compose screen with almost no resource-ids.
+  Find a photo by its content description, "Photo taken on <date>".
 
 Saved UI tree dumps for each screen are in `docs/ui-dumps/`.
 
@@ -290,11 +344,14 @@ Saved UI tree dumps for each screen are in `docs/ui-dumps/`.
 lib/
   main.dart                  app start: loads saved settings, runs the app
   app/                       MaterialApp, router, colors, themes
-  data/                      the 3 demo accounts, the crop catalog, the animal
-                             and task rules, the saved farm data with its
-                             version and migration, and the starting sample
+  data/                      the 3 demo accounts, the crop catalog, the animal,
+                             task and leaf check rules, the photo store, the
+                             saved farm data with its version and migration,
+                             and the starting sample
   notifications/             the reminder service, the Mark done and Snooze
                              handlers, and the bridge to Android's settings
+  camera/                    the camera service, the permission gate and the
+                             photo picker
   features/
     login/                   login screen and its controller
     fields/                  the Fields tab, the field form, field detail and
@@ -304,6 +361,11 @@ lib/
                              its Eggs, Milk, Hatching, Breeding and Health tabs
     tasks/                   the Tasks tab, the task form, task detail, the
                              link picker and the reminder explainer
+    camera/                  the camera screen, its explainer, the Camera off
+                             screen and the sample photos sheet
+    leaf_check/              the leaf check result screen
+    diary/                   the diary, the entry form and the full-screen
+                             photo viewer
     shell/                   the bottom tab bar around the 5 tabs
     home/                    home screen and its cards
     settings/                the More tab, the theme choice and notifications
@@ -316,6 +378,7 @@ lib/
                              guard, stage chip and missing item screen
     app_info/                reads the app version from the build
 assets/fonts/                Inter and Space Grotesk, with their licences
+assets/samples/              the four sample leaf photos for leaf check
 test/                        widget tests
 docs/screenshots/            the screenshots above
 docs/ui-dumps/               Android UI tree dumps, one per screen
@@ -329,6 +392,6 @@ android/app/src/main/kotlin/ MainActivity and its small settings channel
 - Phase 2 - Fields and crops (done)
 - Phase 3 - Animals and poultry (done)
 - Phase 4 - Tasks and reminders (done)
-- Phase 5 - Camera and diary
+- Phase 5 - Camera, leaf check and diary (done)
 - Phase 6 - Money, weather and offline
 - Phase 7 - Testing gym

@@ -242,13 +242,27 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                           Text('Past harvests', style: textTheme.titleMedium),
                           const SizedBox(height: 4),
                           for (int i = 0; i < field.harvests.length; i++)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: TestId(
-                                TestIds.fieldDetailPastHarvestItem(i + 1),
-                                child: Text(
-                                  harvestLine(field.harvests[i]),
-                                  style: textTheme.bodyMedium,
+                            // Each row opens that crop's diary, which a
+                            // harvest keeps, read-only.
+                            TestId(
+                              TestIds.fieldDetailPastHarvestItem(i + 1),
+                              merge: true,
+                              child: InkWell(
+                                onTap: () => context.go(
+                                  AppRoutes.cropDiary(
+                                    field.id,
+                                    field.harvests[i].cropId ?? '',
+                                  ),
+                                ),
+                                child: Container(
+                                  constraints: const BoxConstraints(
+                                    minHeight: AppSizes.minTapTarget,
+                                  ),
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    harvestLine(field.harvests[i]),
+                                    style: textTheme.bodyMedium,
+                                  ),
                                 ),
                               ),
                             ),

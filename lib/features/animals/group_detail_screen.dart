@@ -129,6 +129,15 @@ class _GroupDetailScreenState extends State<GroupDetailScreen>
         ),
         actions: <Widget>[
           TestId(
+            TestIds.groupDetailDiaryButton,
+            merge: true,
+            child: IconButton(
+              tooltip: 'Diary',
+              onPressed: () => context.go(AppRoutes.groupDiary(group.id)),
+              icon: const Icon(Icons.book_outlined),
+            ),
+          ),
+          TestId(
             TestIds.groupDetailEditButton,
             merge: true,
             child: IconButton(
