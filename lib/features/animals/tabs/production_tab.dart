@@ -1,15 +1,19 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/app_colors.dart';
+import '../../../app/app_routes.dart';
 import '../../../app/app_theme.dart';
 import '../../../data/animal_models.dart';
 import '../../../data/farm_repository.dart';
+import '../../../data/money_models.dart';
 import '../../../shared/logic/app_clock.dart';
 import '../../../shared/logic/date_text.dart';
 import '../../../shared/testing/test_id_wrapper.dart';
 import '../../../shared/testing/test_ids.dart';
 import '../../../shared/widgets/app_snackbar.dart';
+import '../../money/money_entry_form_screen.dart';
 import '../widgets/amount_dialog.dart';
 import '../widgets/production_chart.dart';
 
@@ -169,6 +173,25 @@ class _ProductionTabState extends State<ProductionTab> {
             rules: rules,
             onStep: (double by) => _step(group, by),
             onType: () => _typeAmount(group),
+          ),
+          // Sell eggs and Sell milk open the money form already filled in
+          // with this group. The amount and the quantity are left empty.
+          TestId(
+            TestIds.productionSellLink,
+            merge: true,
+            child: TextButton(
+              onPressed: () => context.go(
+                AppRoutes.moneyNew,
+                extra: MoneyPrefill(
+                  kind: MoneyKind.income,
+                  category: rules.isEggs
+                      ? MoneyCategory.eggs
+                      : MoneyCategory.milk,
+                  link: MoneyLink.group(group.id),
+                ),
+              ),
+              child: Text(rules.isEggs ? 'Sell eggs' : 'Sell milk'),
+            ),
           ),
           const SizedBox(height: AppSizes.gap),
           _ChartCard(

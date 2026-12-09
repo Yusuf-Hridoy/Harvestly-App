@@ -6,9 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../shared/logic/app_clock.dart';
 import 'animal_models.dart';
+import 'crop_catalog.dart';
 import 'diary_models.dart';
 import 'farm_models.dart';
 import 'farm_storage.dart';
+import 'money_models.dart';
+import 'money_rules.dart';
 import 'photo_store.dart';
 import 'task_models.dart';
 import 'task_rules.dart';
@@ -38,6 +41,7 @@ class FarmRepository extends ChangeNotifier {
   List<AnimalGroup> _animals = <AnimalGroup>[];
   List<FarmTask> _tasks = <FarmTask>[];
   List<DiaryEntry> _diary = <DiaryEntry>[];
+  List<MoneyEntry> _money = <MoneyEntry>[];
   int _idCounter = 0;
   Future<void> _lastTidy = Future<void>.value();
   Future<void> _lastWrite = Future<void>.value();
@@ -60,6 +64,10 @@ class FarmRepository extends ChangeNotifier {
   /// Every diary entry of the logged-in account, in the order they were
   /// added. The screens sort them by date themselves.
   List<DiaryEntry> get diary => List<DiaryEntry>.unmodifiable(_diary);
+
+  /// Every money entry of the logged-in account, in the order they were
+  /// added. The screens sort them themselves.
+  List<MoneyEntry> get money => List<MoneyEntry>.unmodifiable(_money);
 
   /// Where photos live. The screens need it to turn a photo into a file.
   PhotoStore get photos => _photos;
@@ -104,6 +112,7 @@ class FarmRepository extends ChangeNotifier {
     _animals = load.snapshot.animals;
     _tasks = load.snapshot.tasks;
     _diary = load.snapshot.diary;
+    _money = load.snapshot.money;
     // A first run, an upgrade from an older phase or a recovery is written
     // back at once, so the next start reads the current version.
     if (load.needsSave) _write();
@@ -146,6 +155,7 @@ class FarmRepository extends ChangeNotifier {
     _animals = load.snapshot.animals;
     _tasks = load.snapshot.tasks;
     _diary = load.snapshot.diary;
+    _money = load.snapshot.money;
     if (load.needsSave) _write();
     // A notification button may have finished a repeating task while the
     // app was shut, which makes a new task that needs its own reminder.
@@ -163,6 +173,7 @@ class FarmRepository extends ChangeNotifier {
     _animals = <AnimalGroup>[];
     _tasks = <FarmTask>[];
     _diary = <DiaryEntry>[];
+    _money = <MoneyEntry>[];
     // An empty list means "cancel everything", so one account's reminders
     // never fire while another is logged in.
     onRemindersChanged?.call(email, const <FarmTask>[]);
@@ -270,8 +281,15 @@ class FarmRepository extends ChangeNotifier {
   /// Tasks linked to it lose the link and become general tasks, and every
   /// diary entry on one of its crops goes too, photos and all.
   Future<void> deleteField(String fieldId) async {
+    // A crop's money entry points at the crop, not at the field, so the
+    // crops are read before the field goes and cleared one by one.
+    final List<Crop> crops = fieldById(fieldId)?.crops ?? const <Crop>[];
     _fields = _fields.where((Field field) => field.id != fieldId).toList();
     _unlinkTasks(TaskLinkKind.field, fieldId);
+    _unlinkMoney(MoneyLinkKind.field, fieldId);
+    for (final Crop crop in crops) {
+      _unlinkMoney(MoneyLinkKind.crop, crop.id);
+    }
     await _dropDiary(
       (DiaryEntry entry) =>
           entry.owner.isCrop && entry.owner.fieldId == fieldId,
@@ -307,6 +325,7 @@ class FarmRepository extends ChangeNotifier {
     required String fieldId,
     required String cropId,
   }) async {
+    _unlinkMoney(MoneyLinkKind.crop, cropId);
     _replaceField(
       fieldId,
       (Field field) => field.copyWith(
@@ -365,6 +384,7 @@ class FarmRepository extends ChangeNotifier {
     _animals = sample.animals;
     _tasks = sample.tasks;
     _diary = sample.diary;
+    _money = sample.money;
     await _saveAndTell();
     _remindersChanged();
     // The sample diary uses only pictures that ship with the app, so the
@@ -470,6 +490,7 @@ class FarmRepository extends ChangeNotifier {
         .where((AnimalGroup group) => group.id != groupId)
         .toList();
     _unlinkTasks(TaskLinkKind.group, groupId);
+    _unlinkMoney(MoneyLinkKind.group, groupId);
     await _dropDiary(
       (DiaryEntry entry) => !entry.owner.isCrop && entry.owner.id == groupId,
     );
@@ -646,6 +667,124 @@ class FarmRepository extends ChangeNotifier {
       ),
     );
     await _saveAndTell();
+  }
+
+  // ------------------------------------------------------------------ money
+
+  /// The money entry with this id, or null when it is gone.
+  MoneyEntry? moneyById(String entryId) {
+    for (final MoneyEntry entry in _money) {
+      if (entry.id == entryId) return entry;
+    }
+    return null;
+  }
+
+  /// The name of what a money entry is linked to, or "General".
+  ///
+  /// A link to something that was deleted also reads "General", the same as
+  /// a task's.
+  String moneyLinkNameFor(MoneyEntry entry) {
+    final MoneyLink? link = entry.link;
+    if (link == null) return MoneyRules.generalName;
+    switch (link.kind) {
+      case MoneyLinkKind.field:
+        return fieldById(link.id)?.name ?? MoneyRules.generalName;
+      case MoneyLinkKind.crop:
+        final String? fieldId = link.fieldId;
+        if (fieldId == null) return MoneyRules.generalName;
+        final Crop? crop = cropById(fieldId, link.id);
+        if (crop != null) return CropCatalog.nameOf(crop.typeId);
+        // A sale is usually recorded right after the harvest, which takes
+        // the crop out of the field, so the past harvests are checked too.
+        for (final Harvest harvest
+            in fieldById(fieldId)?.harvests ?? const <Harvest>[]) {
+          if (harvest.cropId == link.id) {
+            return CropCatalog.nameOf(harvest.typeId);
+          }
+        }
+        return MoneyRules.generalName;
+      case MoneyLinkKind.group:
+        return groupById(link.id)?.name ?? MoneyRules.generalName;
+    }
+  }
+
+  /// This month's income minus this month's expenses, for Home and for the
+  /// totals card.
+  int get profitThisMonth =>
+      MoneyRules.profitIn(_money, MoneyRules.monthStart(AppClock.today()));
+
+  /// Adds a money entry and returns it.
+  Future<MoneyEntry> addMoney({
+    required MoneyKind kind,
+    required MoneyCategory category,
+    required int amount,
+    required DateTime date,
+    required String quantity,
+    required MoneyLink? link,
+    required String note,
+  }) async {
+    final MoneyEntry entry = MoneyEntry(
+      id: _newId('money'),
+      kind: kind,
+      category: category,
+      amount: amount,
+      date: AppClock.dateOnly(date),
+      quantity: quantity,
+      link: link,
+      note: note,
+      createdAt: AppClock.now(),
+    );
+    _money = <MoneyEntry>[..._money, entry];
+    await _saveAndTell();
+    return entry;
+  }
+
+  /// Changes a money entry.
+  Future<void> editMoney({
+    required String entryId,
+    required MoneyKind kind,
+    required MoneyCategory category,
+    required int amount,
+    required DateTime date,
+    required String quantity,
+    required MoneyLink? link,
+    required String note,
+  }) async {
+    _money = <MoneyEntry>[
+      for (final MoneyEntry entry in _money)
+        if (entry.id == entryId)
+          entry.copyWith(
+            kind: kind,
+            category: category,
+            amount: amount,
+            date: AppClock.dateOnly(date),
+            quantity: quantity,
+            link: link,
+            clearLink: link == null,
+            note: note,
+          )
+        else
+          entry,
+    ];
+    await _saveAndTell();
+  }
+
+  /// Removes a money entry.
+  Future<void> deleteMoney(String entryId) async {
+    _money = _money.where((MoneyEntry entry) => entry.id != entryId).toList();
+    await _saveAndTell();
+  }
+
+  /// Drops the link on every money entry that pointed at something now
+  /// deleted. The entry itself stays and reads "General".
+  void _unlinkMoney(MoneyLinkKind kind, String id) {
+    _money = <MoneyEntry>[
+      for (final MoneyEntry entry in _money)
+        if (entry.link?.kind == kind && entry.link?.id == id)
+          entry.copyWith(clearLink: true)
+        else
+          entry,
+    ];
   }
 
   // ------------------------------------------------------------------ tasks
@@ -1065,6 +1204,7 @@ class FarmRepository extends ChangeNotifier {
         animals: _animals,
         tasks: _tasks,
         diary: _diary,
+        money: _money,
       ),
     );
   }

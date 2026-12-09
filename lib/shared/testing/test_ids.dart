@@ -831,6 +831,179 @@ class TestIds {
   static const String deletePhotoDialogConfirmButton =
       'delete_photo_dialog_confirm_button';
 
+  /// One crop in the link picker. Added in Phase 6, when money entries
+  /// gained a link to a single crop.
+  static String linkPickerCropOption(String cropId) =>
+      'link_picker_crop_option_$cropId';
+
+  // Money screen.
+  static const String moneyScreen = 'money_screen';
+  static const String moneyAddButton = 'money_add_button';
+  static const String moneyMonthPrevButton = 'money_month_prev_button';
+  static const String moneyMonthNextButton = 'money_month_next_button';
+  static const String moneyMonthText = 'money_month_text';
+  static const String moneyIncomeTotalText = 'money_income_total_text';
+  static const String moneyExpenseTotalText = 'money_expense_total_text';
+  static const String moneyProfitText = 'money_profit_text';
+  static const String moneyFilterAllChip = 'money_filter_all_chip';
+  static const String moneyFilterIncomeChip = 'money_filter_income_chip';
+  static const String moneyFilterExpenseChip = 'money_filter_expense_chip';
+  static const String moneyChartsLink = 'money_charts_link';
+  static const String moneyEmptyState = 'money_empty_state';
+  static const String moneyEmptyAddButton = 'money_empty_add_button';
+  static const String moneyFilterEmptyText = 'money_filter_empty_text';
+
+  /// Entry row `number`, counting from 1 in the order shown on screen.
+  static String moneyEntry(int number) => 'money_entry_$number';
+
+  /// The category line of entry row `number`.
+  static String moneyEntryTitle(int number) =>
+      'money_entry_${number}_title_text';
+
+  /// The "Flock A · 24 Nov · 120 eggs" line of entry row `number`.
+  static String moneyEntryLine(int number) => 'money_entry_${number}_line_text';
+
+  /// The signed amount of entry row `number`.
+  static String moneyEntryAmount(int number) =>
+      'money_entry_${number}_amount_text';
+
+  // Add and edit a money entry.
+  static const String moneyFormScreen = 'money_form_screen';
+  static const String moneyFormTitleText = 'money_form_title_text';
+  static const String moneyFormIncomeOption = 'money_form_income_option';
+  static const String moneyFormExpenseOption = 'money_form_expense_option';
+  static const String moneyFormAmountInput = 'money_form_amount_input';
+  static const String moneyFormAmountErrorText = 'money_form_amount_error_text';
+  static const String moneyFormCategoryHeadingText =
+      'money_form_category_heading_text';
+  static const String moneyFormCategoryErrorText =
+      'money_form_category_error_text';
+  static const String moneyFormQuantityInput = 'money_form_quantity_input';
+  static const String moneyFormDateInput = 'money_form_date_input';
+  static const String moneyFormLinkInput = 'money_form_link_input';
+  static const String moneyFormNoteInput = 'money_form_note_input';
+  static const String moneyFormNoteCounterText = 'money_form_note_counter_text';
+  static const String moneyFormSaveButton = 'money_form_save_button';
+  static const String moneyFormCancelButton = 'money_form_cancel_button';
+  static const String moneyFormDeleteButton = 'money_form_delete_button';
+
+  /// One category chip, for example `money_form_category_eggs_chip`. Both
+  /// sides of the form have an "Other", so those two read
+  /// `other_income` and `other_expense`.
+  static String moneyFormCategoryChip(String categoryIdPart) =>
+      'money_form_category_${categoryIdPart}_chip';
+
+  // Quick sale from another screen.
+  static const String harvestSnackbarRecordSaleButton =
+      'harvest_snackbar_record_sale_button';
+  static const String productionSellLink = 'production_sell_link';
+
+  // Money charts.
+  static const String moneyChartsScreen = 'money_charts_screen';
+  static const String moneyChartSelectedText = 'money_chart_selected_text';
+  static const String moneyCategoryEmptyText = 'money_category_empty_text';
+
+  /// One month group on the 6-month chart, 1 being the oldest.
+  static String moneyChartMonth(int number) => 'money_chart_month_$number';
+
+  /// The income bar of month group `number`.
+  static String moneyChartMonthIncomeBar(int number) =>
+      'money_chart_month_${number}_income_bar';
+
+  /// The expense bar of month group `number`.
+  static String moneyChartMonthExpenseBar(int number) =>
+      'money_chart_month_${number}_expense_bar';
+
+  /// One row of Spending by type, 1 being the largest.
+  static String moneyCategory(int number) => 'money_category_$number';
+
+  /// The name of spending row `number`.
+  static String moneyCategoryName(int number) =>
+      'money_category_${number}_name_text';
+
+  /// The amount of spending row `number`.
+  static String moneyCategoryAmount(int number) =>
+      'money_category_${number}_amount_text';
+
+  // Delete a money entry.
+  static const String deleteMoneyDialog = 'delete_money_dialog';
+  static const String deleteMoneyDialogMessageText =
+      'delete_money_dialog_message_text';
+  static const String deleteMoneyDialogCancelButton =
+      'delete_money_dialog_cancel_button';
+  static const String deleteMoneyDialogConfirmButton =
+      'delete_money_dialog_confirm_button';
+
+  // The weather card on Home.
+  static const String homeWeatherLoading = 'home_weather_loading';
+  static const String homeWeatherTempText = 'home_weather_temp_text';
+  static const String homeWeatherSummaryText = 'home_weather_summary_text';
+  static const String homeWeatherForecastLink = 'home_weather_forecast_link';
+  static const String homeWeatherUpdatedText = 'home_weather_updated_text';
+  static const String homeWeatherErrorText = 'home_weather_error_text';
+  static const String homeWeatherRetryButton = 'home_weather_retry_button';
+
+  // Forecast screen.
+  static const String forecastScreen = 'forecast_screen';
+  static const String forecastCurrentTempText = 'forecast_current_temp_text';
+  static const String forecastCurrentSummaryText =
+      'forecast_current_summary_text';
+  static const String forecastWindText = 'forecast_wind_text';
+  static const String forecastWarningText = 'forecast_warning_text';
+  static const String forecastCreditLink = 'forecast_credit_link';
+  static const String forecastUpdatedText = 'forecast_updated_text';
+  static const String forecastErrorText = 'forecast_error_text';
+  static const String forecastRetryButton = 'forecast_retry_button';
+
+  /// One of the three forecast rows, 1 being today.
+  static String forecastDay(int number) => 'forecast_day_$number';
+
+  /// The day name of forecast row `number`.
+  static String forecastDayName(int number) =>
+      'forecast_day_${number}_name_text';
+
+  /// The rain chance of forecast row `number`.
+  static String forecastDayRain(int number) =>
+      'forecast_day_${number}_rain_text';
+
+  /// The high of forecast row `number`.
+  static String forecastDayHigh(int number) =>
+      'forecast_day_${number}_high_text';
+
+  /// The low of forecast row `number`.
+  static String forecastDayLow(int number) => 'forecast_day_${number}_low_text';
+
+  // Farm location.
+  static const String locationScreen = 'location_screen';
+
+  /// One place to pick, for example `location_option_savar`.
+  static String locationOption(String placeIdPart) =>
+      'location_option_$placeIdPart';
+
+  // Offline.
+  static const String offlineBanner = 'offline_banner';
+
+  // Farming tips, the parts Flutter draws.
+  static const String tipsScreen = 'tips_screen';
+  static const String tipsCloseButton = 'tips_close_button';
+  static const String tipsTitleText = 'tips_title_text';
+  static const String tipsPublicNoteText = 'tips_public_note_text';
+  static const String tipsBackButton = 'tips_back_button';
+  static const String tipsForwardButton = 'tips_forward_button';
+  static const String tipsReloadButton = 'tips_reload_button';
+  static const String tipsProgressBar = 'tips_progress_bar';
+  static const String tipsWebview = 'tips_webview';
+  static const String tipsErrorText = 'tips_error_text';
+  static const String tipsErrorRetryButton = 'tips_error_retry_button';
+  static const String tipsErrorHomeButton = 'tips_error_home_button';
+
+  // Settings rows added in Phase 6.
+  static const String settingsMoneyButton = 'settings_money_button';
+  static const String settingsLocationButton = 'settings_location_button';
+  static const String settingsLocationValueText =
+      'settings_location_value_text';
+  static const String settingsTipsButton = 'settings_tips_button';
+
   // Shared.
   static const String photoMissingTile = 'photo_missing_tile';
   static const String appSnackbarText = 'app_snackbar_text';

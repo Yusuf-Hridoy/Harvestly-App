@@ -13,11 +13,17 @@ import '../features/fields/fields_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/login/login_controller.dart';
 import '../features/login/login_screen.dart';
+import '../features/money/money_charts_screen.dart';
+import '../features/money/money_entry_form_screen.dart';
+import '../features/money/money_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/main_tabs_shell.dart';
 import '../features/tasks/task_detail_screen.dart';
 import '../features/tasks/task_form_screen.dart';
 import '../features/tasks/tasks_screen.dart';
+import '../features/tips/farming_tips_screen.dart';
+import '../features/weather/farm_location_screen.dart';
+import '../features/weather/forecast_screen.dart';
 import '../shared/widgets/app_snackbar.dart';
 import 'app_routes.dart';
 import 'deep_links.dart';
@@ -97,10 +103,58 @@ GoRouter createAppRouter({
                 path: AppRoutes.more,
                 builder: (BuildContext context, GoRouterState state) =>
                     const SettingsScreen(),
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'location',
+                    builder: (BuildContext context, GoRouterState state) =>
+                        const FarmLocationScreen(),
+                  ),
+                  GoRoute(
+                    path: 'tips',
+                    builder: (BuildContext context, GoRouterState state) =>
+                        FarmingTipsScreen(startUrl: state.extra as String?),
+                  ),
+                ],
               ),
             ],
           ),
         ],
+      ),
+      // Money and the weather sit beside the tabs, not in them: Phase 6
+      // adds no sixth tab, and both are opened from Home and from More.
+      _moneyRoute(),
+      GoRoute(
+        path: AppRoutes.weather,
+        builder: (BuildContext context, GoRouterState state) =>
+            const ForecastScreen(),
+      ),
+    ],
+  );
+}
+
+/// The Money screen, its form and its charts.
+GoRoute _moneyRoute() {
+  return GoRoute(
+    path: AppRoutes.money,
+    builder: (BuildContext context, GoRouterState state) => const MoneyScreen(),
+    routes: <RouteBase>[
+      // "new" and "charts" come first, so neither is read as an entry id.
+      GoRoute(
+        path: 'new',
+        builder: (BuildContext context, GoRouterState state) =>
+            MoneyEntryFormScreen(prefill: state.extra as MoneyPrefill?),
+      ),
+      GoRoute(
+        path: 'charts',
+        builder: (BuildContext context, GoRouterState state) =>
+            const MoneyChartsScreen(),
+      ),
+      GoRoute(
+        path: ':${AppRoutes.entryIdParam}/edit',
+        builder: (BuildContext context, GoRouterState state) =>
+            MoneyEntryFormScreen(
+              entryId: state.pathParameters[AppRoutes.entryIdParam] ?? '',
+            ),
       ),
     ],
   );

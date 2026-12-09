@@ -2,6 +2,7 @@ import '../shared/logic/app_clock.dart';
 import 'animal_models.dart';
 import 'diary_models.dart';
 import 'farm_models.dart';
+import 'money_models.dart';
 import 'task_models.dart';
 
 /// Today's weather line. Still sample text in Phase 2.
@@ -445,6 +446,215 @@ class SampleFarmData {
   ///
   /// They only use the pictures that ship with the app, so nothing has to
   /// be on disk for them and no sample photo can ever go missing.
+  /// The money entries an account starts with, and goes back to when the
+  /// user taps Reset demo data.
+  ///
+  /// Money totals are counted per calendar month, so a sample dated "20
+  /// days ago" would slide into last month on some days and this month on
+  /// others, and the totals would move with it. Instead every entry is
+  /// dated by month: this month's on the 1st, which is always today or
+  /// earlier, and the older months' on the 10th. The totals then come out
+  /// the same whatever day the app is opened.
+  static List<MoneyEntry> startingMoney(String accountId) {
+    switch (accountId) {
+      case 'farmer':
+        return _farmerMoney();
+      case 'poultry':
+        return _poultryMoney();
+      default:
+        return <MoneyEntry>[];
+    }
+  }
+
+  /// A day in a past month: [monthsBack] months before this one, on [day].
+  static DateTime _monthDay(int monthsBack, int day) {
+    final DateTime today = AppClock.today();
+    return DateTime(today.year, today.month - monthsBack, day);
+  }
+
+  /// One sample entry, with its "added at" time set from its own date so
+  /// the rows on one day never change order.
+  static MoneyEntry _money({
+    required String id,
+    required MoneyKind kind,
+    required MoneyCategory category,
+    required int amount,
+    required DateTime date,
+    String quantity = '',
+    MoneyLink? link,
+    required int order,
+  }) => MoneyEntry(
+    id: id,
+    kind: kind,
+    category: category,
+    amount: amount,
+    date: date,
+    quantity: quantity,
+    link: link,
+    createdAt: DateTime(date.year, date.month, date.day, 8, order),
+  );
+
+  static List<MoneyEntry> _farmerMoney() {
+    final DateTime thisMonth = _monthDay(0, 1);
+    return <MoneyEntry>[
+      _money(
+        id: 'money-1',
+        kind: MoneyKind.income,
+        category: MoneyCategory.eggs,
+        amount: 1800,
+        date: thisMonth,
+        quantity: '120 eggs',
+        link: const MoneyLink.group('group-1'),
+        order: 1,
+      ),
+      _money(
+        id: 'money-2',
+        kind: MoneyKind.income,
+        category: MoneyCategory.milk,
+        amount: 7840,
+        date: thisMonth,
+        quantity: '98 L',
+        link: const MoneyLink.group('group-4'),
+        order: 2,
+      ),
+      _money(
+        id: 'money-3',
+        kind: MoneyKind.income,
+        category: MoneyCategory.crops,
+        amount: 1110,
+        date: thisMonth,
+        quantity: '18.5 kg',
+        link: const MoneyLink.crop(fieldId: 'field-2', cropId: 'crop-4'),
+        order: 3,
+      ),
+      _money(
+        id: 'money-4',
+        kind: MoneyKind.income,
+        category: MoneyCategory.animals,
+        amount: 7900,
+        date: thisMonth,
+        quantity: '2 goats',
+        link: const MoneyLink.group('group-3'),
+        order: 4,
+      ),
+      _money(
+        id: 'money-5',
+        kind: MoneyKind.expense,
+        category: MoneyCategory.feed,
+        amount: 2400,
+        date: thisMonth,
+        quantity: '3 bags',
+        link: const MoneyLink.group('group-1'),
+        order: 5,
+      ),
+      _money(
+        id: 'money-6',
+        kind: MoneyKind.expense,
+        category: MoneyCategory.feed,
+        amount: 750,
+        date: thisMonth,
+        link: const MoneyLink.group('group-4'),
+        order: 6,
+      ),
+      _money(
+        id: 'money-7',
+        kind: MoneyKind.expense,
+        category: MoneyCategory.medicine,
+        amount: 950,
+        date: thisMonth,
+        link: const MoneyLink.group('group-1'),
+        order: 7,
+      ),
+      _money(
+        id: 'money-8',
+        kind: MoneyKind.expense,
+        category: MoneyCategory.medicine,
+        amount: 500,
+        date: thisMonth,
+        link: const MoneyLink.group('group-3'),
+        order: 8,
+      ),
+      _money(
+        id: 'money-9',
+        kind: MoneyKind.expense,
+        category: MoneyCategory.labour,
+        amount: 900,
+        date: thisMonth,
+        quantity: '2 days',
+        order: 9,
+      ),
+      _money(
+        id: 'money-10',
+        kind: MoneyKind.expense,
+        category: MoneyCategory.seeds,
+        amount: 500,
+        date: thisMonth,
+        link: const MoneyLink.field('field-1'),
+        order: 10,
+      ),
+      _money(
+        id: 'money-11',
+        kind: MoneyKind.expense,
+        category: MoneyCategory.tools,
+        amount: 250,
+        date: thisMonth,
+        order: 11,
+      ),
+      // One milk sale and one feed bill in each of the five months before
+      // this one, so the chart has something to draw.
+      for (int month = 1; month <= 5; month++) ...<MoneyEntry>[
+        _money(
+          id: 'money-m$month-in',
+          kind: MoneyKind.income,
+          category: MoneyCategory.milk,
+          amount: _olderIncome[month - 1],
+          date: _monthDay(month, 10),
+          link: const MoneyLink.group('group-4'),
+          order: 1,
+        ),
+        _money(
+          id: 'money-m$month-out',
+          kind: MoneyKind.expense,
+          category: MoneyCategory.feed,
+          amount: _olderExpense[month - 1],
+          date: _monthDay(month, 10),
+          link: const MoneyLink.group('group-4'),
+          order: 2,
+        ),
+      ],
+    ];
+  }
+
+  /// Last month first: the milk income of the five months before this one.
+  static const List<int> _olderIncome = <int>[15900, 13600, 10400, 11800, 9200];
+
+  /// Last month first: the feed bill of the same five months.
+  static const List<int> _olderExpense = <int>[6600, 7100, 8900, 6800, 7400];
+
+  static List<MoneyEntry> _poultryMoney() {
+    final DateTime thisMonth = _monthDay(0, 1);
+    return <MoneyEntry>[
+      _money(
+        id: 'money-1',
+        kind: MoneyKind.income,
+        category: MoneyCategory.eggs,
+        amount: 3900,
+        date: thisMonth,
+        quantity: '260 eggs',
+        link: const MoneyLink.group('group-1'),
+        order: 1,
+      ),
+      _money(
+        id: 'money-2',
+        kind: MoneyKind.expense,
+        category: MoneyCategory.feed,
+        amount: 1600,
+        date: thisMonth,
+        order: 2,
+      ),
+    ];
+  }
+
   static List<DiaryEntry> startingDiary(String accountId) {
     switch (accountId) {
       case 'farmer':

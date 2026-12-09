@@ -8,6 +8,8 @@ import '../../app/app_theme.dart';
 import '../../data/diary_models.dart';
 import '../../data/farm_models.dart';
 import '../../data/farm_repository.dart';
+import '../../data/money_models.dart';
+import '../money/money_entry_form_screen.dart';
 import '../../shared/logic/crop_growth.dart';
 import '../../shared/logic/date_text.dart';
 import '../../shared/testing/test_id_wrapper.dart';
@@ -62,7 +64,24 @@ class _CropDetailScreenState extends State<CropDetailScreen> {
       amountKg: amount,
     );
     router.go(AppRoutes.fieldDetail(field.id));
-    AppSnackbar.showOn(messenger, '${crop.name} marked as harvested.');
+    // Record sale opens the ordinary money form, already filled in with
+    // this crop and the weight that was just picked. Only the amount is
+    // left, because only the farmer knows what they were paid.
+    AppSnackbar.showAction(
+      messenger,
+      message: '${crop.name} marked as harvested.',
+      actionLabel: 'Record sale',
+      actionTestId: TestIds.harvestSnackbarRecordSaleButton,
+      onAction: () => router.go(
+        AppRoutes.moneyNew,
+        extra: MoneyPrefill(
+          kind: MoneyKind.income,
+          category: MoneyCategory.crops,
+          quantity: HarvestDialog.amountText(amount),
+          link: MoneyLink.crop(fieldId: field.id, cropId: crop.id),
+        ),
+      ),
+    );
   }
 
   Future<void> _delete(Field field, Crop crop) async {

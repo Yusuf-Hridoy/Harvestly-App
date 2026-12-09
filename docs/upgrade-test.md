@@ -231,3 +231,53 @@ The dumps are `docs/ui-dumps/upgrade5_tasks.xml`,
 
 Nothing was lost, no reminder was dropped, and the diary appeared on data
 that had never had one.
+
+## Phase 5 to Phase 6
+
+This checks that a user who already had Harvestly keeps their diary entries
+and the photo files behind them, and gets the money record with its sample
+entries without doing anything.
+
+### What is being checked
+
+Phase 5 saved schema version 4. Phase 6 saves version 5, which adds one list:
+
+```json
+{ "schemaVersion": 5, "fields": [...], "groups": [...], "tasks": [...],
+  "money": [ ... ] }
+```
+
+Version 4 data has no `money`, so the migration keeps everything that is
+there and fills `money` with the sample entries for that account. Photos are
+files, not data in the store, so the real question is whether the files
+survive and the entries still point at them.
+
+### Steps
+
+1. `adb uninstall com.harvestly.app`
+2. `adb install -r harvestly-phase5-0.5.0+5.apk`
+3. Log in as the farmer. On Tomato (Field 2), add a diary entry with a photo
+   taken with the camera.
+4. `adb install -r build/app/outputs/flutter-apk/app-release.apk`
+5. Open the app. The entry and its photo must still be there, and Money must
+   show the sample entries.
+
+### Result: passed
+
+Run on 9 Dec 2026, emulator `Harvestly` (Android 16, API 36), Flutter 3.50.1.
+Both APKs signed with the same release certificate.
+
+| Step | What happened |
+| --- | --- |
+| 1 | `adb uninstall com.harvestly.app` → `Success` |
+| 2 | Phase 5 installed. `dumpsys` reported `versionName=0.5.0`, `versionCode=5` |
+| 3 | Added a diary entry on Tomato dated `9 Dec 2026`, note "Camera photo before upgrade", with one photo from the emulator's camera. Crop detail then read `See all 4` |
+| 4 | `adb install -r ...app-release.apk` → `Success`, with **no signature error**. `dumpsys` then reported `versionName=0.6.0`, `versionCode=6` |
+| 5 | Still every earlier record: Tomato's diary read `4 entries · newest first` with `9 Dec 2026` and "Camera photo before upgrade" on top, and the photo opened full screen (`photo_viewer_counter_text` = `1 of 1`), so the file came through the migration. Money opened on `December 2026` with Income `Tk 18,650`, Expenses `Tk 6,250`, Profit `Tk 12,400` and `All 11` |
+
+The dumps are `docs/ui-dumps/upgrade6_crop_detail.xml`,
+`docs/ui-dumps/upgrade6_diary.xml`, `docs/ui-dumps/upgrade6_photo_viewer.xml`
+and `docs/ui-dumps/upgrade6_money.xml`.
+
+Nothing was lost, no photo file was removed, and the money record appeared on
+data that had never had one.

@@ -76,8 +76,16 @@ void main() {
       );
     });
 
+    test('Money and the weather are links of their own', () {
+      expect(DeepLinks.safePath('harvestly://app/money'), '/money');
+      expect(DeepLinks.safePath('harvestly://app/weather'), '/weather');
+      // Neither takes an id after it.
+      expect(DeepLinks.safePath('harvestly://app/money/money-1'), isNull);
+      expect(DeepLinks.safePath('harvestly://app/weather/today'), isNull);
+    });
+
     test('a path Harvestly does not have is refused', () {
-      expect(DeepLinks.safePath('harvestly://app/money'), isNull);
+      expect(DeepLinks.safePath('harvestly://app/reports'), isNull);
       expect(DeepLinks.safePath('harvestly://app/'), isNull);
       expect(DeepLinks.safePath('harvestly://app'), isNull);
       expect(
@@ -151,7 +159,9 @@ void main() {
     ) async {
       await pumpHarvestlyApp(tester, startAccount: DemoAccounts.farmer);
 
-      await _open(tester, '/money');
+      // Phase 6 gave Harvestly a /money screen, so a path it still does
+      // not have is used instead.
+      await _open(tester, '/reports');
 
       expect(byTestId(TestIds.homeScreen), findsOneWidget);
       expect(find.text(DeepLinks.badLinkMessage), findsOneWidget);

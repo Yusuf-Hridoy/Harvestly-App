@@ -9,7 +9,8 @@ import '../../data/animal_models.dart';
 import '../../data/demo_accounts.dart';
 import '../../data/farm_models.dart';
 import '../../data/farm_repository.dart';
-import '../../data/sample_farm_data.dart';
+import '../../data/money_rules.dart';
+import '../money/widgets/money_totals_card.dart';
 import '../../data/task_models.dart';
 import '../../shared/testing/test_id_wrapper.dart';
 import '../../shared/testing/test_ids.dart';
@@ -21,7 +22,7 @@ import 'widgets/empty_farm_card.dart';
 import 'widgets/harvest_soon_card.dart';
 import 'widgets/stat_card.dart';
 import 'widgets/today_tasks_card.dart';
-import 'widgets/weather_card.dart';
+import '../../shared/widgets/weather_card.dart';
 
 /// The Home tab. The fields, crops, animals and tasks are real data; only
 /// the money and the weather are still sample values.
@@ -69,7 +70,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (account == null) return const SizedBox.shrink();
 
     final FarmRepository repository = context.watch<FarmRepository>();
-    final FarmData data = SampleFarmData.forAccount(account.id);
 
     final AppColorSet colors = context.colors;
     final DateTime now = DateTime.now();
@@ -82,7 +82,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final bool farmIsEmpty =
         fields.isEmpty &&
         repository.animals.isEmpty &&
-        repository.tasks.isEmpty;
+        repository.tasks.isEmpty &&
+        repository.money.isEmpty;
 
     return Scaffold(
       body: TestId(
@@ -112,13 +113,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       onAddFirstField: () => _openTab(_fieldsTabIndex),
                     )
                   else ...<Widget>[
-                    WeatherCard(weather: data.weather),
+                    const WeatherCard(),
                     const SizedBox(height: AppSizes.gap),
                     _StatGrid(
                       fields: fields.length,
                       cropsGrowing: repository.cropCount,
                       eggsToday: repository.eggsToday,
-                      data: data,
+                      profitThisMonth: repository.profitThisMonth,
+                      onOpenMoney: () => context.go(AppRoutes.money),
                     ),
                     const SizedBox(height: AppSizes.gap),
                     TodayTasksCard(
@@ -309,7 +311,8 @@ class _StatGrid extends StatelessWidget {
     required this.fields,
     required this.cropsGrowing,
     required this.eggsToday,
-    required this.data,
+    required this.profitThisMonth,
+    required this.onOpenMoney,
   });
 
   /// How many fields the account has right now.
@@ -321,7 +324,11 @@ class _StatGrid extends StatelessWidget {
   /// How many eggs were logged today across every flock.
   final int eggsToday;
 
-  final FarmData data;
+  /// This month's income minus this month's expenses.
+  final int profitThisMonth;
+
+  /// Opens the Money screen from the profit card.
+  final VoidCallback onOpenMoney;
 
   @override
   Widget build(BuildContext context) {
@@ -354,8 +361,13 @@ class _StatGrid extends StatelessWidget {
         StatCard(
           testId: TestIds.homeStatProfitCard,
           label: 'Profit this month',
-          value: data.profitThisMonth,
+          value: MoneyRules.profit(profitThisMonth),
+          valueColor: MoneyTotalsCard.profitColor(
+            profitThisMonth,
+            context.colors,
+          ),
           icon: Icons.payments_outlined,
+          onTap: onOpenMoney,
         ),
       ],
     );

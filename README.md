@@ -2,7 +2,8 @@
 
 Harvestly is a small farm manager app for Android: fields, crops, flocks and
 herds, eggs and milk, tasks with real Android reminders, leaf checks from
-the camera and a photo diary. It is a
+the camera, a photo diary, a money record with charts, and real weather that
+keeps working offline. It is a
 practice app for mobile test automation with Appium, not a real product.
 Every element a test needs has a stable test ID.
 
@@ -40,6 +41,16 @@ Every element a test needs has a stable test ID.
 | Diary | ![Diary, light](docs/screenshots/diary-light.png) | ![Diary, dark](docs/screenshots/diary-dark.png) |
 | Diary entry form | ![Diary entry form, light](docs/screenshots/diary-entry-form-light.png) | ![Diary entry form, dark](docs/screenshots/diary-entry-form-dark.png) |
 | Photo viewer | ![Photo viewer, light](docs/screenshots/photo-viewer-light.png) | ![Photo viewer, dark](docs/screenshots/photo-viewer-dark.png) |
+| Money | ![Money, light](docs/screenshots/money-light.png) | ![Money, dark](docs/screenshots/money-dark.png) |
+| Money entry form | ![Money entry form, light](docs/screenshots/money-entry-form-light.png) | ![Money entry form, dark](docs/screenshots/money-entry-form-dark.png) |
+| Money charts | ![Money charts, light](docs/screenshots/money-charts-light.png) | ![Money charts, dark](docs/screenshots/money-charts-dark.png) |
+| Home, weather loaded | ![Weather loaded, light](docs/screenshots/home-weather-loaded-light.png) | ![Weather loaded, dark](docs/screenshots/home-weather-loaded-dark.png) |
+| Weather, couldn't load | ![Weather failed, light](docs/screenshots/weather-failed-light.png) | ![Weather failed, dark](docs/screenshots/weather-failed-dark.png) |
+| Offline bar and saved weather | ![Offline, light](docs/screenshots/offline-banner-home-light.png) | ![Offline, dark](docs/screenshots/offline-banner-home-dark.png) |
+| Forecast | ![Forecast, light](docs/screenshots/forecast-light.png) | ![Forecast, dark](docs/screenshots/forecast-dark.png) |
+| Farm location | ![Farm location, light](docs/screenshots/farm-location-light.png) | ![Farm location, dark](docs/screenshots/farm-location-dark.png) |
+| Farming tips | ![Farming tips, light](docs/screenshots/farming-tips-light.png) | ![Farming tips, dark](docs/screenshots/farming-tips-dark.png) |
+| Farming tips, an article | ![Tips article, light](docs/screenshots/farming-tips-article-light.png) | ![Tips article, dark](docs/screenshots/farming-tips-article-dark.png) |
 
 ## Download the app
 
@@ -164,6 +175,56 @@ Photos are kept in the app's own folder, one folder per account, and the
 store holds only the file name. A photo taken but never saved is cleared away
 the next time the account is opened, deleting an entry deletes its photos,
 and "Reset demo data" empties the folder.
+
+## Money, weather and offline
+
+**Money.** Every sale and bill in one list, a month at a time, with Income,
+Expenses and Profit on top and chips for All, Income and Expenses. An entry
+is whole Taka, a category, an optional quantity ("120 eggs", "9 kg"), a date,
+an optional link to a field, a crop or an animal group, and a short note.
+Marking a crop as harvested offers **Record sale**, which opens the form
+already filled in with the crop and the weight. **Charts** draws the last six
+months as plain bars, income beside expenses, and lists spending by type for
+the month you pick. The profit on Home is the real profit for this month.
+
+**Weather.** Home's card and the Forecast screen show real weather from
+[Open-Meteo](https://open-meteo.com/), for one of ten places picked in
+More → Farm location. One request per load:
+
+```
+https://api.open-meteo.com/v1/forecast?latitude=23.81&longitude=90.41
+  &current=temperature_2m,weather_code,wind_speed_10m
+  &daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max
+  &timezone=auto&forecast_days=3
+```
+
+The answer is saved for 30 minutes per place, so a restart inside that window
+makes no request at all. A failed load never throws away good saved weather:
+the card shows it faded with the time it came in. Weather data by
+[Open-Meteo.com](https://open-meteo.com/), used under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). There is no API
+key and nothing else leaves the phone.
+
+**Offline.** The farm itself is all on the phone, so fields, animals, tasks,
+the diary and money work the same with the radio off. Only the weather and
+the Wikipedia link need a connection. A bar reading *"You're offline. Your
+farm data still works."* sits above every screen while there is no network.
+It waits a whole second before it comes or goes, so a flicker never flashes
+it.
+
+**Farming tips.** More → Farming tips opens a small web view. The two
+articles are bundled with the app, so they read the same offline; one link
+goes out to Wikipedia, and any other address is refused.
+
+For testers, airplane mode on the emulator:
+
+```
+adb shell cmd connectivity airplane-mode enable
+adb shell cmd connectivity airplane-mode disable
+```
+
+Give it about four seconds: the radio goes down, then the bar waits out its
+second.
 
 ## Deep links
 
@@ -352,6 +413,10 @@ lib/
                              handlers, and the bridge to Android's settings
   camera/                    the camera service, the permission gate and the
                              photo picker
+  weather/                   the ten farm places, the weather model and code
+                             words, the Open-Meteo client and the service
+                             that saves it for 30 minutes
+  network/                   the connection watcher, with its one-second wait
   features/
     login/                   login screen and its controller
     fields/                  the Fields tab, the field form, field detail and
@@ -366,6 +431,10 @@ lib/
     leaf_check/              the leaf check result screen
     diary/                   the diary, the entry form and the full-screen
                              photo viewer
+    money/                   the Money screen, the entry form, the charts and
+                             their bars
+    weather/                 the Forecast screen and Farm location
+    tips/                    the Farming tips web view
     shell/                   the bottom tab bar around the 5 tabs
     home/                    home screen and its cards
     settings/                the More tab, the theme choice and notifications
@@ -375,10 +444,12 @@ lib/
                              area maths
     testing/                 the TestId wrapper and every test ID
     widgets/                 the shared snackbar, confirm dialog, discard
-                             guard, stage chip and missing item screen
+                             guard, stage chip, missing item screen, the
+                             weather card and the offline bar
     app_info/                reads the app version from the build
 assets/fonts/                Inter and Space Grotesk, with their licences
 assets/samples/              the four sample leaf photos for leaf check
+assets/tips/                 the bundled Farming tips pages and their CSS
 test/                        widget tests
 docs/screenshots/            the screenshots above
 docs/ui-dumps/               Android UI tree dumps, one per screen
@@ -393,5 +464,5 @@ android/app/src/main/kotlin/ MainActivity and its small settings channel
 - Phase 3 - Animals and poultry (done)
 - Phase 4 - Tasks and reminders (done)
 - Phase 5 - Camera, leaf check and diary (done)
-- Phase 6 - Money, weather and offline
+- Phase 6 - Money, weather and offline (done)
 - Phase 7 - Testing gym

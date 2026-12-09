@@ -6,6 +6,7 @@ import '../../app/app_colors.dart';
 import '../../app/app_routes.dart';
 import '../../app/app_theme.dart';
 import '../../data/farm_repository.dart';
+import '../../data/money_models.dart';
 import '../../data/task_models.dart';
 import '../../data/task_rules.dart';
 import '../../notifications/notification_service.dart';
@@ -216,10 +217,32 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       context,
       fields: repository.fields,
       groups: repository.animals,
-      chosen: _link,
+      chosen: _asMoneyLink(_link),
     );
     if (choice == null || !mounted) return;
-    setState(() => _link = choice.link);
+    setState(() => _link = _asTaskLink(choice.link));
+  }
+
+  /// The picker speaks the money link shape, because money entries can
+  /// also point at one crop. A task only ever points at a field or a
+  /// group, so these two turn one into the other.
+  static MoneyLink? _asMoneyLink(TaskLink? link) => link == null
+      ? null
+      : MoneyLink(
+          kind: link.kind == TaskLinkKind.field
+              ? MoneyLinkKind.field
+              : MoneyLinkKind.group,
+          id: link.id,
+        );
+
+  static TaskLink? _asTaskLink(MoneyLink? link) {
+    if (link == null) return null;
+    return TaskLink(
+      kind: link.kind == MoneyLinkKind.group
+          ? TaskLinkKind.group
+          : TaskLinkKind.field,
+      id: link.id,
+    );
   }
 
   Future<void> _save() async {

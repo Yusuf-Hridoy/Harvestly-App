@@ -75,11 +75,11 @@ void main() {
     ]);
   });
 
-  test('the upgrade is written back as version 4 at once', () async {
+  test('the upgrade is written back as version 5 at once', () async {
     await openWith(phase2Json);
 
     final Map<String, dynamic> saved = await savedJson();
-    expect(saved['schemaVersion'], 4);
+    expect(saved['schemaVersion'], 5);
     expect((saved['fields'] as List<dynamic>), hasLength(1));
     expect((saved['animals'] as List<dynamic>), hasLength(4));
   });
@@ -96,12 +96,12 @@ void main() {
     expect(prefs.getString(FarmStorage.backupKeyFor(email)), broken);
 
     final Map<String, dynamic> saved = await savedJson();
-    expect(saved['schemaVersion'], 4);
+    expect(saved['schemaVersion'], 5);
   });
 
   test('a newer version is backed up and the sample is loaded', () async {
     const String fromTheFuture =
-        '{"schemaVersion":5,"fields":[],"animals":[],"barns":[]}';
+        '{"schemaVersion":6,"fields":[],"animals":[],"barns":[]}';
     final FarmRepository repository = await openWith(fromTheFuture);
 
     expect(repository.fields, hasLength(4));

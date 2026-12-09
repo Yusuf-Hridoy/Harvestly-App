@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'animal_models.dart';
 import 'diary_models.dart';
 import 'farm_models.dart';
+import 'money_models.dart';
 import 'sample_farm_data.dart';
 import 'task_models.dart';
 
@@ -17,6 +18,7 @@ class FarmSnapshot {
     required this.animals,
     required this.tasks,
     required this.diary,
+    required this.money,
   });
 
   /// The account's starting sample, used on the first run and by Reset
@@ -26,12 +28,14 @@ class FarmSnapshot {
     animals: SampleFarmData.startingGroups(accountId),
     tasks: SampleFarmData.startingTasks(accountId),
     diary: SampleFarmData.startingDiary(accountId),
+    money: SampleFarmData.startingMoney(accountId),
   );
 
   final List<Field> fields;
   final List<AnimalGroup> animals;
   final List<FarmTask> tasks;
   final List<DiaryEntry> diary;
+  final List<MoneyEntry> money;
 }
 
 /// Why a load ended up with the starting sample instead of saved data.
@@ -76,7 +80,7 @@ class FarmStorage {
   const FarmStorage(this._prefs);
 
   /// The version the app writes today.
-  static const int schemaVersion = 4;
+  static const int schemaVersion = 5;
 
   /// The start of the storage key. The account email is added to it.
   static const String keyPrefix = 'farm_data_';
@@ -168,6 +172,9 @@ class FarmStorage {
     'diary': <Map<String, dynamic>>[
       for (final DiaryEntry entry in snapshot.diary) entry.toJson(),
     ],
+    'money': <Map<String, dynamic>>[
+      for (final MoneyEntry entry in snapshot.money) entry.toJson(),
+    ],
   });
 
   /// Brings saved data up to [schemaVersion].
@@ -175,6 +182,7 @@ class FarmStorage {
   /// Version 1 is Phase 2 data: fields only, with no version number.
   /// Version 2 is Phase 3 data: fields and animal groups, no tasks.
   /// Version 3 is Phase 4 data: no diary.
+  /// Version 4 is Phase 5 data: no money entries.
   /// Whatever the saved version has is kept exactly as it is, and only the
   /// parts that version could not hold are filled in from the sample.
   FarmLoad _migrate({
@@ -215,17 +223,27 @@ class FarmStorage {
               DiaryEntry.fromJson(entry as Map<String, dynamic>),
           ];
 
+    // Phase 5 had no money record, so the sample entries are added.
+    final List<MoneyEntry> money = version < 5
+        ? SampleFarmData.startingMoney(accountId)
+        : <MoneyEntry>[
+            for (final dynamic entry
+                in (json['money'] as List<dynamic>? ?? const []))
+              MoneyEntry.fromJson(entry as Map<String, dynamic>),
+          ];
+
     return FarmLoad(
       snapshot: FarmSnapshot(
         fields: fields,
         animals: animals,
         tasks: tasks,
         diary: diary,
+        money: money,
       ),
       outcome: version < schemaVersion
           ? FarmLoadOutcome.migrated
           : FarmLoadOutcome.loaded,
-      // Older data is written back at once, so the next start reads v3.
+      // Older data is written back at once, so the next start reads v5.
       needsSave: version < schemaVersion,
     );
   }

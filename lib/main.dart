@@ -9,10 +9,13 @@ import 'data/demo_accounts.dart';
 import 'data/farm_repository.dart';
 import 'features/login/login_controller.dart';
 import 'features/settings/theme_controller.dart';
+import 'network/connection_watcher.dart';
 import 'notifications/notification_actions.dart';
 import 'notifications/notification_service.dart';
 import 'shared/app_info/app_version_reader.dart';
 import 'shared/session/session_store.dart';
+import 'weather/weather_client.dart';
+import 'weather/weather_service.dart';
 
 /// Loads the saved settings, starts the notification plugin, then starts
 /// Harvestly.
@@ -56,6 +59,8 @@ Future<void> main() async {
       ),
       themeController: ThemeController(prefs),
       farmRepository: FarmRepository(prefs),
+      weatherService: WeatherService(prefs, const OpenMeteoClient()),
+      connectionWatcher: ConnectionWatcher(),
       notifications: notifications,
       appVersion: appVersion,
     ),

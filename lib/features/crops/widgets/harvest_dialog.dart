@@ -20,6 +20,15 @@ class HarvestDialog extends StatefulWidget {
   static const String tooSmallError = 'Amount must be more than 0.';
   static const String tooBigError = 'Amount must be 100,000 kg or less.';
 
+  /// "18.5 kg" or "20 kg": the amount as the quick sale writes it into the
+  /// money form's quantity.
+  static String amountText(double amountKg) {
+    final String digits = amountKg == amountKg.roundToDouble()
+        ? amountKg.round().toString()
+        : amountKg.toString();
+    return '$digits kg';
+  }
+
   /// Shows the dialog and returns the amount in kilograms, or null when the
   /// user cancels.
   static Future<double?> show(BuildContext context) {

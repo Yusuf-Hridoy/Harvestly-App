@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keeping hens healthy in winter</title>
+    <link rel="stylesheet" href="tips.css" />
+  </head>
+  <body>
+    <h1 id="tips-title">Keeping hens healthy in winter</h1>
+    <p>
+      Cold nights slow a flock down. Hens eat more, lay less, and catch
+      colds faster when the shed is damp.
+    </p>
+    <h2>Keep the shed dry</h2>
+    <p>
+      Wet bedding is worse than cold air. Change it when it starts to smell,
+      and leave a small gap at the top of the shed so damp air can leave.
+    </p>
+    <h2>Feed a little more</h2>
+    <p>
+      A hen burns feed to stay warm. Give the same feed, just more of it,
+      and always keep the water from freezing.
+    </p>
+    <h2>Watch for quiet birds</h2>
+    <p>
+      A bird standing alone with its feathers up is often the first sign of
+      trouble. Keep it apart from the rest until it picks up.
+    </p>
+    <div class="card">
+      <p id="helpful-question">Was this helpful?</p>
+      <p>
+        <button id="helpful-yes" type="button">Yes</button>
+        <button id="helpful-no" type="button">No</button>
+      </p>
+    </div>
+    <p><a id="link-back" href="index.html">Back to Farming tips</a></p>
+    <script>
+      // A few lines of plain JavaScript: the two buttons are swapped for
+      // one line of thanks. Nothing is sent anywhere.
+      function sayThanks() {
+        var card = document.getElementById('helpful-question').parentNode;
+        card.innerHTML = '<p id="helpful-thanks">Thanks for telling us.</p>';
+      }
+      document.getElementById('helpful-yes').addEventListener('click', sayThanks);
+      document.getElementById('helpful-no').addEventListener('click', sayThanks);
+    </script>
+  </body>
+</html>

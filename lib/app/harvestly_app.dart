@@ -13,9 +13,12 @@ import '../data/farm_repository.dart';
 import '../data/task_models.dart';
 import '../features/login/login_controller.dart';
 import '../features/settings/theme_controller.dart';
+import '../network/connection_watcher.dart';
 import '../notifications/notification_service.dart';
 import '../shared/logic/app_clock.dart';
 import '../shared/app_info/app_version_reader.dart';
+import '../shared/widgets/offline_banner.dart';
+import '../weather/weather_service.dart';
 import 'app_router.dart';
 import 'app_theme.dart';
 import 'deep_links.dart';
@@ -32,6 +35,8 @@ class HarvestlyApp extends StatefulWidget {
     required this.cameraPermission,
     required this.photoPicker,
     required this.appVersion,
+    required this.weatherService,
+    required this.connectionWatcher,
   });
 
   final LoginController loginController;
@@ -46,6 +51,12 @@ class HarvestlyApp extends StatefulWidget {
   final PhotoPicker photoPicker;
 
   final AppVersion appVersion;
+
+  /// The weather, and the one place that says whether the phone has a
+  /// network. Both are swapped for fakes in tests, so no test ever calls
+  /// out to the internet.
+  final WeatherService weatherService;
+  final ConnectionWatcher connectionWatcher;
 
   @override
   State<HarvestlyApp> createState() => _HarvestlyAppState();
@@ -76,6 +87,12 @@ class _HarvestlyAppState extends State<HarvestlyApp>
     _syncFarmData();
     widget.loginController.addListener(_syncFarmData);
 
+    // The weather needs to know whether there is a network, so it can stop
+    // asking while offline and load again when the phone comes back.
+    widget.connectionWatcher.addListener(_syncConnection);
+    _syncConnection();
+    unawaited(widget.weatherService.loadIfOld());
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // A notification that started the app opens its task.
       unawaited(widget.notifications.handleLaunch());
@@ -86,6 +103,7 @@ class _HarvestlyAppState extends State<HarvestlyApp>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.loginController.removeListener(_syncFarmData);
+    widget.connectionWatcher.removeListener(_syncConnection);
     widget.farmRepository.onRemindersChanged = null;
     widget.notifications.onOpenTask = null;
     widget.notifications.onForegroundAction = null;
@@ -98,6 +116,10 @@ class _HarvestlyAppState extends State<HarvestlyApp>
     // A notification button may have changed the saved data from another
     // isolate while Harvestly was closed, so the data is read again.
     unawaited(widget.farmRepository.reloadFromDisk());
+    // Weather older than half an hour is loaded again, and fresh weather
+    // is left alone, so coming back to the app does not call out every
+    // time.
+    unawaited(widget.weatherService.loadIfOld());
   }
 
   /// Books the reminders for the tasks the account has now.
@@ -133,6 +155,10 @@ class _HarvestlyAppState extends State<HarvestlyApp>
     }
   }
 
+  /// Passes the connection on to the weather.
+  void _syncConnection() =>
+      widget.weatherService.setOffline(widget.connectionWatcher.isOffline);
+
   /// Keeps the loaded farm data on the account that is logged in.
   void _syncFarmData() {
     final DemoAccount? account = widget.loginController.account;
@@ -164,6 +190,12 @@ class _HarvestlyAppState extends State<HarvestlyApp>
         Provider<CameraPermissionGate>.value(value: widget.cameraPermission),
         Provider<PhotoPicker>.value(value: widget.photoPicker),
         Provider<AppVersion>.value(value: widget.appVersion),
+        ChangeNotifierProvider<WeatherService>.value(
+          value: widget.weatherService,
+        ),
+        ChangeNotifierProvider<ConnectionWatcher>.value(
+          value: widget.connectionWatcher,
+        ),
       ],
       child: Consumer<ThemeController>(
         builder: (BuildContext context, ThemeController theme, Widget? _) {
@@ -179,7 +211,11 @@ class _HarvestlyAppState extends State<HarvestlyApp>
               // Keeps the status bar icons readable in both themes.
               return AnnotatedRegion<SystemUiOverlayStyle>(
                 value: AppTheme.overlayStyle(Theme.of(context).brightness),
-                child: child ?? const SizedBox.shrink(),
+                // The offline bar goes above every screen at once, so it
+                // is here rather than on each one.
+                child: OfflineBannerHost(
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
           );

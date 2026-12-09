@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Watering tomatoes the right way</title>
+    <link rel="stylesheet" href="tips.css" />
+  </head>
+  <body>
+    <h1 id="tips-title">Watering tomatoes the right way</h1>
+    <p>
+      Tomatoes want water deep and not too often. Little sips every day keep
+      the roots near the top, where the sun dries them out.
+    </p>
+    <h2>Water the soil, not the leaves</h2>
+    <p>
+      Wet leaves pick up spots. Pour at the base of the plant, in the early
+      morning, so anything that splashes dries fast.
+    </p>
+    <h2>Keep it even</h2>
+    <p>
+      Dry days followed by a flood split the fruit. A thick layer of straw
+      around the plants holds the water in and keeps it even.
+    </p>
+    <h2>Check before you pour</h2>
+    <p>
+      Push a finger into the soil. If it is damp two joints down, the plant
+      can wait another day.
+    </p>
+    <div class="card">
+      <p id="helpful-question">Was this helpful?</p>
+      <p>
+        <button id="helpful-yes" type="button">Yes</button>
+        <button id="helpful-no" type="button">No</button>
+      </p>
+    </div>
+    <p>
+      <a id="link-wikipedia" href="https://en.wikipedia.org/wiki/Tomato">Read more on Wikipedia</a>
+    </p>
+    <p><a id="link-back" href="index.html">Back to Farming tips</a></p>
+    <script>
+      function sayThanks() {
+        var card = document.getElementById('helpful-question').parentNode;
+        card.innerHTML = '<p id="helpful-thanks">Thanks for telling us.</p>';
+      }
+      document.getElementById('helpful-yes').addEventListener('click', sayThanks);
+      document.getElementById('helpful-no').addEventListener('click', sayThanks);
+    </script>
+  </body>
+</html>

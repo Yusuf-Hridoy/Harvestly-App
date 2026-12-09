@@ -75,9 +75,10 @@ class NotificationActions {
         fields: load.snapshot.fields,
         animals: load.snapshot.animals,
         tasks: tasks,
-        // This isolate only touches tasks, so the diary is written back
-        // exactly as it was read.
+        // This isolate only touches tasks, so the diary and the money
+        // entries are written back exactly as they were read.
         diary: load.snapshot.diary,
+        money: load.snapshot.money,
       ),
     );
 

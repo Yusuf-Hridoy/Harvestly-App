@@ -11,11 +11,14 @@ import 'package:harvestly/features/settings/theme_controller.dart';
 import 'package:harvestly/notifications/notification_service.dart';
 import 'package:harvestly/shared/app_info/app_version_reader.dart';
 import 'package:harvestly/shared/session/session_store.dart';
+import 'package:harvestly/network/connection_watcher.dart';
 import 'package:harvestly/shared/testing/test_id_wrapper.dart';
+import 'package:harvestly/weather/weather_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_camera.dart';
+import 'fake_network.dart';
 import 'fake_notifications.dart';
 
 /// The controllers a pumped test app is built from, so a test can read them.
@@ -32,6 +35,9 @@ class TestAppParts {
     required this.picker,
     required this.cameraSettings,
     required this.photos,
+    required this.weather,
+    required this.weatherClient,
+    required this.connection,
   });
 
   final LoginController login;
@@ -55,6 +61,12 @@ class TestAppParts {
 
   /// Where diary photos go. A folder of its own per test.
   final PhotoStore photos;
+
+  /// The real weather service, driving a fake client, and the fake
+  /// connection the test can switch on and off.
+  final WeatherService weather;
+  final FakeWeatherClient weatherClient;
+  final FakeConnectivity connection;
 }
 
 /// Starts Harvestly inside a test, the same way main.dart does.
@@ -70,6 +82,8 @@ Future<TestAppParts> pumpHarvestlyApp(
   bool cameraAllowed = true,
   bool cameraAskedBefore = false,
   Directory? photoRoot,
+  bool startOnline = true,
+  FakeWeatherClient? weatherClient,
 }) async {
   SharedPreferences.setMockInitialValues(savedSettings);
 
@@ -115,6 +129,14 @@ Future<TestAppParts> pumpHarvestlyApp(
   );
   await notifications.start();
 
+  final FakeWeatherClient fakeWeather = weatherClient ?? FakeWeatherClient();
+  final WeatherService weather = WeatherService(prefs, fakeWeather);
+  final FakeConnectivity connection = FakeConnectivity(
+    startOnline: startOnline,
+  );
+  final ConnectionWatcher watcher = ConnectionWatcher(source: connection);
+  addTearDown(connection.close);
+
   final FakeCameraService camera = FakeCameraService();
   final FakePhotoPicker picker = FakePhotoPicker();
   final FakeCameraSettings cameraSettings = FakeCameraSettings(
@@ -135,6 +157,8 @@ Future<TestAppParts> pumpHarvestlyApp(
       ),
       photoPicker: picker,
       appVersion: const AppVersion(name: '0.2.0', code: '2'),
+      weatherService: weather,
+      connectionWatcher: watcher,
     ),
   );
   await tester.pumpAndSettle();
@@ -151,6 +175,9 @@ Future<TestAppParts> pumpHarvestlyApp(
     picker: picker,
     cameraSettings: cameraSettings,
     photos: photos,
+    weather: weather,
+    weatherClient: fakeWeather,
+    connection: connection,
   );
 }
 

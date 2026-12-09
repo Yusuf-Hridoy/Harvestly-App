@@ -89,8 +89,8 @@ void main() {
     if (_root.existsSync()) _root.deleteSync(recursive: true);
   });
 
-  test('the app writes version 4', () {
-    expect(FarmStorage.schemaVersion, 4);
+  test('the app writes version 5', () {
+    expect(FarmStorage.schemaVersion, 5);
   });
 
   test('version 3 data keeps everything and gains the sample diary', () async {
@@ -110,11 +110,11 @@ void main() {
     expect(repository.diary.first.id, 'diary-1');
   });
 
-  test('the upgrade is written back as version 4 at once', () async {
+  test('the upgrade is written back as version 5 at once', () async {
     await _open(_version3());
 
     final Map<String, dynamic> saved = await _saved();
-    expect(saved['schemaVersion'], 4);
+    expect(saved['schemaVersion'], 5);
     expect(saved['fields'] as List<dynamic>, hasLength(1));
     expect(saved['animals'] as List<dynamic>, hasLength(1));
     expect(saved['tasks'] as List<dynamic>, hasLength(1));
@@ -128,7 +128,7 @@ void main() {
     expect(repository.animals, hasLength(4));
     expect(repository.tasks, hasLength(10));
     expect(repository.diary, hasLength(4));
-    expect((await _saved())['schemaVersion'], 4);
+    expect((await _saved())['schemaVersion'], 5);
   });
 
   test('version 4 data is loaded exactly as it was', () async {
@@ -194,12 +194,12 @@ void main() {
 
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(FarmStorage.backupKeyFor(_email)), broken);
-    expect((await _saved())['schemaVersion'], 4);
+    expect((await _saved())['schemaVersion'], 5);
   });
 
   test('a newer version is backed up and the sample is loaded', () async {
     const String fromTheFuture =
-        '{"schemaVersion":5,"fields":[],"animals":[],"tasks":[],"diary":[]}';
+        '{"schemaVersion":6,"fields":[],"animals":[],"tasks":[],"diary":[]}';
     final FarmRepository repository = await _open(fromTheFuture);
 
     expect(repository.diary, hasLength(4));

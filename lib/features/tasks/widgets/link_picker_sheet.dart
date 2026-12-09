@@ -3,23 +3,30 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/app_colors.dart';
 import '../../../app/app_theme.dart';
 import '../../../data/animal_models.dart';
+import '../../../data/crop_catalog.dart';
 import '../../../data/farm_models.dart';
-import '../../../data/task_models.dart';
+import '../../../data/money_models.dart';
 import '../../../shared/testing/test_id_wrapper.dart';
 import '../../../shared/testing/test_ids.dart';
 
 /// What the link picker gave back.
 ///
 /// A choice of "None" and closing the sheet without choosing are different
-/// things, so the sheet returns this instead of a bare [TaskLink].
+/// things, so the sheet returns this instead of a bare link.
 class LinkChoice {
   const LinkChoice(this.link);
 
-  /// The field or group picked, or null for "None".
-  final TaskLink? link;
+  /// The field, crop or group picked, or null for "None".
+  final MoneyLink? link;
 }
 
-/// Picks the field or animal group a task belongs to.
+/// One crop in the picker, with the field it grows in.
+typedef CropInField = ({Field field, Crop crop});
+
+/// Picks the field, crop or animal group an entry belongs to.
+///
+/// Tasks link to a field or a group, so they pass no crops. Money entries
+/// also link to one crop, so the Money form passes the crops as well.
 ///
 /// A sheet rather than a dropdown, for the same reason as the soil picker:
 /// a dropdown's options come out of the Android tree as not clickable, so
@@ -29,21 +36,26 @@ class LinkPickerSheet extends StatelessWidget {
     super.key,
     required this.fields,
     required this.groups,
+    required this.crops,
     required this.chosen,
   });
 
   final List<Field> fields;
   final List<AnimalGroup> groups;
 
+  /// The crops to list, each with its field. Empty for the task form.
+  final List<CropInField> crops;
+
   /// What the form has now, so that row can show a tick.
-  final TaskLink? chosen;
+  final MoneyLink? chosen;
 
   /// Shows the sheet. Returns null when it is closed without choosing.
   static Future<LinkChoice?> show(
     BuildContext context, {
     required List<Field> fields,
     required List<AnimalGroup> groups,
-    required TaskLink? chosen,
+    required MoneyLink? chosen,
+    List<CropInField> crops = const <CropInField>[],
   }) {
     // A to Z, so a long list is easy to read.
     final List<Field> sortedFields = List<Field>.of(fields)
@@ -63,6 +75,7 @@ class LinkPickerSheet extends StatelessWidget {
       builder: (BuildContext sheetContext) => LinkPickerSheet(
         fields: sortedFields,
         groups: sortedGroups,
+        crops: crops,
         chosen: chosen,
       ),
     );
@@ -103,10 +116,23 @@ class LinkPickerSheet extends StatelessWidget {
                   label: field.name,
                   icon: Icons.grid_view_rounded,
                   selected:
-                      chosen?.kind == TaskLinkKind.field &&
+                      chosen?.kind == MoneyLinkKind.field &&
                       chosen?.id == field.id,
+                  choice: LinkChoice(MoneyLink.field(field.id)),
+                ),
+              if (crops.isNotEmpty) _Heading(text: 'Crops', colors: colors),
+              for (final CropInField row in crops)
+                _Option(
+                  testId: TestIds.linkPickerCropOption(row.crop.id),
+                  label:
+                      '${CropCatalog.nameOf(row.crop.typeId)} · '
+                      '${row.field.name}',
+                  icon: Icons.local_florist_outlined,
+                  selected:
+                      chosen?.kind == MoneyLinkKind.crop &&
+                      chosen?.id == row.crop.id,
                   choice: LinkChoice(
-                    TaskLink(kind: TaskLinkKind.field, id: field.id),
+                    MoneyLink.crop(fieldId: row.field.id, cropId: row.crop.id),
                   ),
                 ),
               if (groups.isNotEmpty) _Heading(text: 'Animals', colors: colors),
@@ -116,11 +142,9 @@ class LinkPickerSheet extends StatelessWidget {
                   label: group.name,
                   icon: Icons.egg_outlined,
                   selected:
-                      chosen?.kind == TaskLinkKind.group &&
+                      chosen?.kind == MoneyLinkKind.group &&
                       chosen?.id == group.id,
-                  choice: LinkChoice(
-                    TaskLink(kind: TaskLinkKind.group, id: group.id),
-                  ),
+                  choice: LinkChoice(MoneyLink.group(group.id)),
                 ),
             ],
           ),

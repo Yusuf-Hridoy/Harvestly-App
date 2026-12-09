@@ -1103,3 +1103,250 @@ field or crop to `/fields`.
   "tasks": [...], "diary": [...]}`. Phase 4 data is upgraded the first time
   Phase 5 opens it, and three sample diary entries are added. See
   `docs/upgrade-test.md`.
+
+## Money, Phase 6
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `money_screen` | Money | Whole screen | `View` | Route `/money`. Opened from Home's profit card, More → Money, or `harvestly://app/money`. |
+| `money_add_button` | Money | Add (+) | `Button`, clickable | Opens the empty entry form. |
+| `money_month_prev_button` | Money | Month before | `Button` | Disabled on the oldest month that has an entry. |
+| `money_month_text` | Money | Month | `View` with the text | "December 2026". |
+| `money_month_next_button` | Money | Month after | `Button` | Disabled on this month: there is no future month. |
+| `money_income_total_text` | Money | Income total | `View` with the text | "Tk 18,650". |
+| `money_expense_total_text` | Money | Expenses total | `View` with the text | "Tk 6,250". |
+| `money_profit_text` | Money | Profit | `View` with the text | "Tk 12,400". Green above 0, red below, plain at exactly 0. |
+| `money_filter_all_chip` | Money | All chip | `View`, clickable | Carries its count: "All 11". |
+| `money_filter_income_chip` | Money | Income chip | `View`, clickable | "Income 4". |
+| `money_filter_expense_chip` | Money | Expenses chip | `View`, clickable | "Expenses 7". |
+| `money_charts_link` | Money | Charts | `Button`, clickable | Opens Money charts. |
+| `money_entry_<n>` | Money | One row | `View`, clickable | `n` counts from 1 down the list, newest first. Opens that entry for editing. |
+| `money_entry_<n>_title_text` | Money | Row category | `View` with the text | "Sold eggs", "Feed". |
+| `money_entry_<n>_line_text` | Money | Row line | `View` with the text | "Flock A · 1 Dec · 120 eggs". The link name, the date, then the quantity when there is one. |
+| `money_entry_<n>_amount_text` | Money | Row amount | `View` with the text | "+ Tk 1,800" or "− Tk 2,400" (a real minus sign, U+2212, not a hyphen). |
+| `money_empty_state` | Money | Empty month | `View` | Only on a month with no entries at all. |
+| `money_empty_add_button` | Money | Add first entry | `Button`, clickable | Inside the empty state. |
+| `money_filter_empty_text` | Money | Nothing in this filter | `View` with the text | Shown when the month has entries but the chosen chip has none. |
+
+The month switcher never goes past this month, and never before the oldest
+entry, so a test can walk to either end and the button simply stops being
+clickable (`enabled="false"`).
+
+## Money entry form, Phase 6
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `money_form_screen` | Entry form | Whole screen | `View` | Routes `/money/new` and `/money/<id>`. |
+| `money_form_title_text` | Entry form | Title | `View` with the text | "Add money entry" or "Edit money entry". |
+| `money_form_income_option` | Entry form | Income side | `View`, clickable | Switching sides clears the chosen category. |
+| `money_form_expense_option` | Entry form | Expense side | `View`, clickable | |
+| `money_form_amount_input` | Entry form | Amount | `EditText` | Whole taka only. Commas appear while typing: 1800 shows as "1,800". |
+| `money_form_amount_error_text` | Entry form | Amount error | `View` with the text | "Please enter an amount.", "Use whole Taka only, like 1800.", "Amount must be at least Tk 1." or "Amount must be Tk 10,000,000 or less." |
+| `money_form_category_heading_text` | Entry form | Category heading | `View` with the text | "What was sold" on Income, "What for" on Expense. |
+| `money_form_category_<part>_chip` | Entry form | One category | `View`, clickable | For example `money_form_category_eggs_chip`. Both sides have an "Other", so those read `other_income` and `other_expense`. |
+| `money_form_category_error_text` | Entry form | Category error | `View` with the text | "Please pick a category." |
+| `money_form_quantity_input` | Entry form | Quantity | `EditText` | Free text, for example "120 eggs" or "9 kg". May be left empty. |
+| `money_form_date_input` | Entry form | Date | `View`, clickable | Opens Android's date picker. Never later than today. |
+| `money_form_link_input` | Entry form | Linked to | `View`, clickable | Opens the link picker sheet. Reads "General" when nothing is linked. |
+| `money_form_note_input` | Entry form | Note | `EditText` | At most 120 letters. |
+| `money_form_note_counter_text` | Entry form | Note counter | `View` with the text | "0 / 120". |
+| `money_form_save_button` | Entry form | Save | `Button`, clickable | |
+| `money_form_cancel_button` | Entry form | Cancel | `Button`, clickable | A changed form asks before leaving; an untouched one leaves at once. |
+| `money_form_delete_button` | Entry form | Delete | `Button`, clickable | **Only when editing.** |
+
+## Quick sale, Phase 6
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `harvest_snackbar_record_sale_button` | Crop detail | Record sale | `Button`, clickable | In the snackbar after "Tomato marked as harvested." Opens the form as Income · Crops, with the crop linked and the kg already in the quantity. The amount is left empty. |
+| `production_sell_link` | Eggs and Milk | Sell | `Button`, clickable | Opens the form as Income · Eggs or Milk with the group linked. |
+
+A snackbar goes away after a few seconds. Read its bounds once and tap, or
+the action will be gone before the second `uiautomator dump` finishes.
+
+## Money charts, Phase 6
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `money_charts_screen` | Money charts | Whole screen | `View` | Route `/money/charts`. |
+| `money_chart_month_<n>` | Money charts | One month | `View`, clickable | `n` is 1 to 6, 1 being the oldest. Its content description is the whole line: "Dec 2026 · In Tk 18,650 · Out Tk 6,250". |
+| `money_chart_month_<n>_income_bar` | Money charts | Income bar | `View` | Height only; no text. |
+| `money_chart_month_<n>_expense_bar` | Money charts | Expenses bar | `View` | |
+| `money_chart_selected_text` | Money charts | Picked month | `View` with the text | Same wording as the month's own line. This month is picked when the screen opens. |
+| `money_category_<n>` | Money charts | One spending row | `View` | `n` is 1 for the largest. |
+| `money_category_<n>_name_text` | Money charts | Row name | `View` with the text | "Feed". |
+| `money_category_<n>_amount_text` | Money charts | Row amount | `View` with the text | "Tk 3,150". |
+| `money_category_empty_text` | Money charts | No spending | `View` with the text | "No spending in Oct 2026." |
+
+The bars are plain boxes, not a drawing, so each one is a real element with
+its own ID and bounds. Their heights are a share of the tallest bar of the
+twelve on screen, and a month with nothing has a bar of zero height.
+
+## Delete a money entry, Phase 6
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `delete_money_dialog` | Dialog | Whole dialog | `View` | |
+| `delete_money_dialog_message_text` | Dialog | Message | `View` with the text | "Sold eggs, Tk 1,800 on 1 Dec 2026 will be removed. You can't undo this." |
+| `delete_money_dialog_cancel_button` | Dialog | Cancel | `Button`, clickable | |
+| `delete_money_dialog_confirm_button` | Dialog | Delete | `Button`, clickable | |
+
+## Weather card, Phase 6
+
+The Phase 1 card is gone. `home_weather_card` and `home_weather_warning_text`
+keep their names, and the card now has four states.
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `home_weather_card` | Home | Whole card | `View`, clickable | Opens Forecast. |
+| `home_weather_loading` | Home | Grey placeholder | `View` | **Loading state only**, and only when nothing is saved for this place. On the emulator it is on screen for under half a second. |
+| `home_weather_temp_text` | Home | Temperature | `View` with the text | "21°C". |
+| `home_weather_summary_text` | Home | Words | `View` with the text | "Clear", "Partly cloudy", "Rain", "Unknown". |
+| `home_weather_warning_text` | Home | Rain warning | `View` with the text | "Rain tomorrow. Delay spraying." **Only when tomorrow's rain chance is 60% or more.** |
+| `home_weather_forecast_link` | Home | 3 days | `Button`, clickable | |
+| `home_weather_updated_text` | Home | Place and time | `View` with the text | "Dhaka · Updated just now", and " · You're offline" added while offline. |
+| `home_weather_error_text` | Home | Couldn't load | `View` with the text | "Something went wrong. Please try again." **Couldn't load state only.** |
+| `home_weather_retry_button` | Home | Try again | `Button`, clickable | **Couldn't load state only.** In the Old data state the saved weather is shown faded instead, with no Try again. |
+
+## Forecast, Phase 6
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `forecast_screen` | Forecast | Whole screen | `View` | Route `/weather`. App bar "Weather · Savar". Pull down to load again. |
+| `forecast_current_temp_text` | Forecast | Temperature | `View` with the text | "21°C". |
+| `forecast_current_summary_text` | Forecast | Words | `View` with the text | "Clear". |
+| `forecast_wind_text` | Forecast | Wind | `View` with the text | "Wind 4 km/h". |
+| `forecast_warning_text` | Forecast | Rain warning | `View` with the text | **Only at 60% or more.** |
+| `forecast_day_<n>` | Forecast | One day | `View` | `n` is 1 to 3, 1 being today. |
+| `forecast_day_<n>_name_text` | Forecast | Day name | `View` with the text | "Today", "Tomorrow", "Fri 11 Dec". |
+| `forecast_day_<n>_rain_text` | Forecast | Rain chance | `View` with the text | "Rain 0%". |
+| `forecast_day_<n>_high_text` | Forecast | High | `View` with the text | "25°". |
+| `forecast_day_<n>_low_text` | Forecast | Low | `View` with the text | "14°". |
+| `forecast_credit_link` | Forecast | Open-Meteo credit | `Button`, clickable | "Weather data by Open-Meteo.com". Required by the data license. |
+| `forecast_updated_text` | Forecast | Updated | `View` with the text | "Updated 5 minutes ago", plus " · You're offline". |
+| `forecast_error_text` | Forecast | Couldn't load | `View` with the text | |
+| `forecast_retry_button` | Forecast | Try again | `Button`, clickable | |
+
+## Farm location, Phase 6
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `location_screen` | Farm location | Whole screen | `View` | Route `/more/location`. |
+| `location_option_<place>` | Farm location | One place | `View`, clickable | Ten places: `dhaka`, `savar`, `gazipur`, `mymensingh`, `rajshahi`, `bogura`, `rangpur`, `sylhet`, `khulna`, `chattogram`. Dhaka is the default. |
+
+Picking a place saves at once and loads the weather for it. The choice is a
+setting, so **Reset demo data does not change it**, and nor does it clear the
+saved weather.
+
+## Offline, Phase 6
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `offline_banner` | Every screen | The bar | `View` | 36 pixels tall, under the status bar and above the screen. Its content description is "You're offline. Your farm data still works." It is not there at all while online, so no screen moves. |
+
+- **The bar waits one second.** The connection has to hold its new answer for
+  a whole second before the bar comes or goes, so a short flicker never shows
+  it. Wait at least 1.5 seconds after changing the connection before looking.
+- **It is a network, not the internet.** connectivity_plus reports whether the
+  phone has a connection at all. A Wi-Fi with no way out counts as online: the
+  bar stays away and the weather shows "Couldn't load" or the saved data
+  instead.
+- **Android's own pop-ups are above it.** The permission dialog and the date
+  picker are Android windows, so the bar never covers them.
+
+Airplane mode on the emulator (Android 16, API 36). Both commands worked as
+written:
+
+```
+adb shell cmd connectivity airplane-mode enable
+adb shell cmd connectivity airplane-mode disable
+```
+
+Give it about four seconds: the radio goes down, then the bar waits out its
+second.
+
+## Farming tips, Phase 6
+
+The Flutter parts of the screen:
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `tips_screen` | Farming tips | Whole screen | `View` | Route `/more/tips`. |
+| `tips_close_button` | Farming tips | Close (✕) | `Button`, clickable | Leaves the screen. |
+| `tips_title_text` | Farming tips | Title | `View` with the text | The page's own `<title>`. A page that fails to load keeps the title of the page before it. |
+| `tips_public_note_text` | Farming tips | Public page line | `View` with the text | "Opens a public web page". **Only on a page that is not bundled**, so only on Wikipedia. |
+| `tips_back_button` | Farming tips | Back | `Button`, clickable | `enabled="false"` when there is nowhere back. |
+| `tips_forward_button` | Farming tips | Forward | `Button`, clickable | |
+| `tips_reload_button` | Farming tips | Reload | `Button`, clickable | |
+| `tips_progress_bar` | Farming tips | Progress | `View` | **Only while a page is loading.** |
+| `tips_webview` | Farming tips | The web page | `WebView` | The web content hangs under this. |
+| `tips_error_text` | Farming tips | Load error | `View` with the text | "This page needs the internet." |
+| `tips_error_retry_button` | Farming tips | Try again | `Button`, clickable | |
+| `tips_error_home_button` | Farming tips | Back to tips | `Button`, clickable | Goes back to the bundled index. |
+| `helpful-question` | both articles | The "Was this helpful?" line | | An HTML id, listed with the web content below. |
+
+### Web content
+
+The bundled pages are plain HTML. Each element a test touches has an HTML
+`id`, which Android reports as the element's `resource-id` inside the WebView,
+exactly like a Flutter test ID.
+
+| HTML id | Page | Element |
+| --- | --- | --- |
+| `tips-title` | index and both articles | The page heading |
+| `link-hens` | index | Keeping hens healthy in winter |
+| `link-tomatoes` | index | Watering tomatoes the right way |
+| `link-back` | both articles | Back to Farming tips |
+| `helpful-yes` | both articles | Yes, in "Was this helpful?" |
+| `helpful-no` | both articles | No |
+| `helpful-thanks` | both articles | "Thanks for telling us.", which replaces the two buttons |
+| `link-wikipedia` | Watering tomatoes | Read more on Wikipedia |
+
+- **Only two hosts open.** The bundled pages and `en.wikipedia.org`. Anything
+  else is refused with the snackbar "This link can't open here."
+- **Appium and the WebView.** The screen turns WebView debugging on in every
+  build (`AndroidWebViewController.enableDebugging(true)`), so the context
+  `WEBVIEW_com.harvestly.app` is there to switch into. A real app would turn
+  that on in test builds only; Harvestly is a practice app and leaves it on so
+  the release APK can be tested too.
+- **Checking the socket.** With the screen open:
+
+```
+adb shell "cat /proc/net/unix | grep webview_devtools"
+adb shell pidof com.harvestly.app
+```
+
+  The socket is `@webview_devtools_remote_<pid>` with the app's own pid.
+- **ChromeDriver.** The emulator (Android 16, API 36) carries Android System
+  WebView **157.0.8103.50**, so Appium needs a ChromeDriver 157 to drive the
+  web context. Appium's `chromedriver_autodownload` setting fetches a matching
+  one; otherwise `appium:chromedriverExecutable` has to point at it.
+
+## Settings and Home, Phase 6
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `settings_money_button` | More | Money | `View`, clickable | |
+| `settings_location_button` | More | Farm location | `View`, clickable | Its content description holds the place: "Farm location\nDhaka". |
+| `settings_location_value_text` | More | The place | `View` with the text | "Dhaka". |
+| `settings_tips_button` | More | Farming tips | `View`, clickable | |
+| `home_stat_profit_card` | Home | Profit this month | `View`, clickable | Now the real profit for this month, and tapping it opens Money. |
+| `link_picker_crop_option_<cropId>` | Link picker | One crop | `View`, clickable | New in Phase 6: money entries can be linked to a single crop. Tasks still link to fields and groups only. |
+
+The More tab keeps its own stack. After opening Farm location or Money from
+it, tapping **More** again comes back to that screen, not to Settings: press
+back first.
+
+## Notes for Phase 6 testers
+
+- **No test may hit the real internet.** Widget tests use a fake
+  `WeatherClient` and a fake connection; the real one is only in the app.
+- **Money is whole taka.** No decimals anywhere, and the only currency is Tk.
+- **Minus is U+2212.** Expense amounts read "− Tk 2,400", not "- Tk 2,400".
+  Matching on a plain hyphen finds nothing.
+- **The month is the phone's month.** The sample puts this month's entries on
+  the 1st and the five older months on the 10th, so the totals in a test that
+  fixes the clock still line up.
+- **Weather is cached for 30 minutes.** A restart inside that window shows the
+  saved weather and makes no request. To force a load, change the place, pull
+  to refresh on Forecast, or clear the app data.

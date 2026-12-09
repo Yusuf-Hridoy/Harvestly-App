@@ -4,7 +4,7 @@ import 'package:harvestly/data/demo_accounts.dart';
 import 'package:harvestly/features/home/widgets/empty_farm_card.dart';
 import 'package:harvestly/features/home/widgets/harvest_soon_card.dart';
 import 'package:harvestly/features/home/widgets/stat_card.dart';
-import 'package:harvestly/features/home/widgets/weather_card.dart';
+import 'package:harvestly/shared/widgets/weather_card.dart';
 import 'package:harvestly/shared/logic/app_clock.dart';
 import 'package:harvestly/shared/testing/test_ids.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +36,9 @@ void main() {
 
     expect(find.byType(StatCard), findsNWidgets(4));
     expect(find.byType(HarvestSoonCard), findsNothing);
-    expect(find.text('Tk 5,800'), findsOneWidget);
+    // Phase 6 works the profit out from the real money entries: the
+    // poultry sample sells Tk 3,900 of eggs and buys Tk 1,600 of feed.
+    expect(find.text('Tk 2,300'), findsOneWidget);
   });
 
   testWidgets('the new account shows the empty farm card and no stat cards', (

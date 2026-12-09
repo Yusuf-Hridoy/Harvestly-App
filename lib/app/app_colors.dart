@@ -14,6 +14,8 @@ class AppColorSet {
     required this.primary,
     required this.onPrimary,
     required this.link,
+    required this.income,
+    required this.incomeSoft,
     required this.secondary,
     required this.secondarySoft,
     required this.onSecondarySoft,
@@ -49,6 +51,13 @@ class AppColorSet {
 
   /// Links, "See all", selected tab.
   final Color link;
+
+  /// Income amounts, a profit above zero, and the income chart bars.
+  final Color income;
+
+  /// Income icon tiles, the Income side of the switch, and faded income
+  /// bars on the chart.
+  final Color incomeSoft;
 
   /// Progress bars, chart bars, stat icons.
   final Color secondary;
@@ -98,6 +107,8 @@ class AppColors {
     primary: Color(0xFF17181C),
     onPrimary: Color(0xFFFFFFFF),
     link: Color(0xFF2340E6),
+    income: Color(0xFF1F7A3A),
+    incomeSoft: Color(0xFFDDF1E2),
     secondary: Color(0xFF2347FF),
     secondarySoft: Color(0xFFE3E8FF),
     onSecondarySoft: Color(0xFF1C35C2),
@@ -119,6 +130,8 @@ class AppColors {
     primary: Color(0xFFF2F0EC),
     onPrimary: Color(0xFF121212),
     link: Color(0xFF8FA2FF),
+    income: Color(0xFF7FD69A),
+    incomeSoft: Color(0xFF173323),
     secondary: Color(0xFF7D93FF),
     secondarySoft: Color(0xFF1C2347),
     onSecondarySoft: Color(0xFFA9B7FF),

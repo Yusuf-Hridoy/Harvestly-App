@@ -25,6 +25,8 @@ class DeepLinks {
     'fields': true,
     'animals': true,
     'tasks': true,
+    'money': false,
+    'weather': false,
   };
 
   /// The longer paths a link may open, written out as their whole shape.

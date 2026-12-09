@@ -28,6 +28,29 @@ class DateText {
   static String dayMonth(DateTime when) =>
       '${when.day} ${_shortMonths[when.month - 1]}';
 
+  static const List<String> _longMonths = <String>[
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  /// "November 2026", the month switcher on the Money screen.
+  static String monthYearLong(DateTime when) =>
+      '${_longMonths[when.month - 1]} ${when.year}';
+
+  /// "Nov 2026", the chart labels and the line under them.
+  static String monthYearShort(DateTime when) =>
+      '${_shortMonths[when.month - 1]} ${when.year}';
+
   static const List<String> _shortWeekdays = <String>[
     'Mon',
     'Tue',

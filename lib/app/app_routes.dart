@@ -67,6 +67,30 @@ class AppRoutes {
   static String loginFrom(String path) =>
       '$login?$fromQuery=${Uri.encodeComponent(path)}';
 
+  /// The money record.
+  static const String money = '/money';
+
+  /// Add a money entry.
+  static const String moneyNew = '/money/new';
+
+  /// The money charts.
+  static const String moneyCharts = '/money/charts';
+
+  /// The route parameter used inside the Money screens.
+  static const String entryIdParam = 'entryId';
+
+  /// Edit one money entry.
+  static String moneyEdit(String entryId) => '/money/$entryId/edit';
+
+  /// The weather forecast.
+  static const String weather = '/weather';
+
+  /// Pick the farm the weather is shown for.
+  static const String location = '/more/location';
+
+  /// The Farming tips web pages.
+  static const String tips = '/more/tips';
+
   /// The diary of one crop.
   static String cropDiary(String fieldId, String cropId) =>
       '/fields/$fieldId/crops/$cropId/diary';

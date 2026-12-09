@@ -12,6 +12,8 @@ class StatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.icon,
+    this.onTap,
+    this.valueColor,
   });
 
   /// The card's own test ID.
@@ -25,6 +27,13 @@ class StatCard extends StatelessWidget {
 
   final IconData icon;
 
+  /// What tapping the card opens, or null when it only shows a number.
+  final VoidCallback? onTap;
+
+  /// The color of the number, for the profit card's rule. Null keeps the
+  /// ordinary text color.
+  final Color? valueColor;
+
   @override
   Widget build(BuildContext context) {
     final AppColorSet colors = context.colors;
@@ -34,33 +43,42 @@ class StatCard extends StatelessWidget {
       testId,
       container: true,
       child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[
-              Container(
-                height: 36,
-                width: 36,
-                decoration: BoxDecoration(
-                  color: colors.secondarySoft,
-                  borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppSizes.cardRadius),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Container(
+                  height: 36,
+                  width: 36,
+                  decoration: BoxDecoration(
+                    color: colors.secondarySoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 20, color: colors.secondary),
                 ),
-                child: Icon(icon, size: 20, color: colors.secondary),
-              ),
-              const SizedBox(height: 12),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(value, style: textTheme.headlineMedium),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: textTheme.bodySmall?.copyWith(color: colors.textMuted),
-              ),
-            ],
+                const SizedBox(height: 12),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: textTheme.headlineMedium?.copyWith(
+                      color: valueColor,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                ),
+              ],
+            ),
           ),
         ),
       ),

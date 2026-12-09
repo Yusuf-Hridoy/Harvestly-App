@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/app_colors.dart';
+import '../../app/app_routes.dart';
 import '../../app/app_theme.dart';
 import '../../data/demo_accounts.dart';
 import '../../data/farm_repository.dart';
@@ -13,6 +15,7 @@ import '../../shared/testing/test_id_wrapper.dart';
 import '../../shared/testing/test_ids.dart';
 import '../../shared/widgets/app_snackbar.dart';
 import '../../shared/widgets/confirm_dialog.dart';
+import '../../weather/weather_service.dart';
 import '../login/login_controller.dart';
 import '../tasks/task_form_screen.dart';
 import 'theme_controller.dart';
@@ -151,6 +154,34 @@ class SettingsScreen extends StatelessWidget {
             _SectionTitle(text: 'Notifications', colors: colors),
             const _NotificationsSection(),
             const SizedBox(height: 20),
+            _SectionTitle(text: 'Farm', colors: colors),
+            Card(
+              child: Column(
+                children: <Widget>[
+                  _OpenRow(
+                    testId: TestIds.settingsMoneyButton,
+                    icon: Icons.account_balance_wallet_outlined,
+                    label: 'Money',
+                    onTap: () => context.go(AppRoutes.money),
+                  ),
+                  _OpenRow(
+                    testId: TestIds.settingsLocationButton,
+                    icon: Icons.place_outlined,
+                    label: 'Farm location',
+                    value: context.watch<WeatherService>().place.name,
+                    valueTestId: TestIds.settingsLocationValueText,
+                    onTap: () => context.go(AppRoutes.location),
+                  ),
+                  _OpenRow(
+                    testId: TestIds.settingsTipsButton,
+                    icon: Icons.menu_book_outlined,
+                    label: 'Farming tips',
+                    onTap: () => context.go(AppRoutes.tips),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
             _SectionTitle(text: 'Appearance', colors: colors),
             Card(
               child: Column(
@@ -259,6 +290,69 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One row that opens another screen, with an optional value on the right.
+class _OpenRow extends StatelessWidget {
+  const _OpenRow({
+    required this.testId,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.value,
+    this.valueTestId,
+  });
+
+  final String testId;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// What is chosen now, such as the farm location's place name.
+  final String? value;
+  final String? valueTestId;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColorSet colors = context.colors;
+    final TextTheme textTheme = Theme.of(context).textTheme;
+    final String? valueText = value;
+
+    return TestId(
+      testId,
+      merge: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: 20, color: colors.textMuted),
+              const SizedBox(width: 14),
+              Expanded(child: Text(label, style: textTheme.bodyLarge)),
+              if (valueText != null)
+                TestId(
+                  valueTestId!,
+                  child: Text(
+                    valueText,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: colors.textMuted,
+                    ),
+                  ),
+                ),
+              const SizedBox(width: 6),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: colors.textMuted,
+              ),
+            ],
+          ),
         ),
       ),
     );
