@@ -10,6 +10,8 @@ import '../../data/demo_accounts.dart';
 import '../../data/farm_models.dart';
 import '../../data/farm_repository.dart';
 import '../../data/money_rules.dart';
+import '../../shared/logic/app_clock.dart';
+import '../../shared/logic/new_day_rebuild.dart';
 import '../money/widgets/money_totals_card.dart';
 import '../../data/task_models.dart';
 import '../../shared/testing/test_id_wrapper.dart';
@@ -36,7 +38,8 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with NewDayRebuild<HomeScreen> {
   static const int _fieldsTabIndex = 1;
   static const int _tasksTabIndex = 3;
 
@@ -72,7 +75,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final FarmRepository repository = context.watch<FarmRepository>();
 
     final AppColorSet colors = context.colors;
-    final DateTime now = DateTime.now();
+    // Through AppClock, so the date line follows the one clock the rest of
+    // the app reads.
+    final DateTime now = AppClock.now();
     final List<Field> fields = repository.fields;
     final ({Field field, Crop crop})? harvest = repository.soonestHarvest;
     final ({AnimalGroup group, HealthTask task})? health = repository

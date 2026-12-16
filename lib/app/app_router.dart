@@ -41,6 +41,12 @@ GoRouter createAppRouter({
   GlobalKey<ScaffoldMessengerState>? messengerKey,
   String? initialLocation,
 }) {
+  // Every screen seen while logged in. A log out sends those screens to
+  // /login - one for each tab the user had open - and the login link must
+  // not carry any of them: the next login, the same account or another one,
+  // starts at Home. The set is emptied when someone logs in.
+  final Set<String> seenWhileLoggedIn = <String>{};
+
   return GoRouter(
     initialLocation: initialLocation ?? AppRoutes.home,
     refreshListenable: loginController,
@@ -50,18 +56,27 @@ GoRouter createAppRouter({
 
       if (!loggedIn) {
         if (goingToLogin) return null;
-        // A link opened while logged out waits at the login screen.
-        final String? from = DeepLinks.safePath(state.uri.toString());
+        // A link opened while logged out waits at the login screen. The
+        // screen the user left behind at log out does not: it is dropped, so
+        // the next login starts at Home.
+        final String? from =
+            _leftBehind(seenWhileLoggedIn, state.matchedLocation)
+            ? null
+            : DeepLinks.safePath(state.uri.toString());
         return from == null ? AppRoutes.login : AppRoutes.loginFrom(from);
       }
 
       if (goingToLogin) {
+        // A new session starts with nothing left behind.
+        seenWhileLoggedIn.clear();
         // Anything unsafe in "from" is ignored and Home opens instead.
         return DeepLinks.safePath(
               state.uri.queryParameters[AppRoutes.fromQuery],
             ) ??
             AppRoutes.home;
       }
+
+      seenWhileLoggedIn.add(state.matchedLocation);
       return null;
     },
 
@@ -317,3 +332,20 @@ String _fieldId(GoRouterState state) =>
 
 String _groupId(GoRouterState state) =>
     state.pathParameters[AppRoutes.groupIdParam] ?? '';
+
+/// Whether [here] is a screen the user had open when they logged out.
+///
+/// A log out sends more than one path to the login screen: the screen the
+/// user was looking at, and the tab each open screen sits in. A path counts
+/// as left behind when it was seen while logged in, or when it is the tab of
+/// a screen that was.
+bool _leftBehind(Set<String> seenWhileLoggedIn, String here) {
+  for (final String seen in seenWhileLoggedIn) {
+    if (seen == here ||
+        seen.startsWith('$here/') ||
+        here.startsWith('$seen/')) {
+      return true;
+    }
+  }
+  return false;
+}

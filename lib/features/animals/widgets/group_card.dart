@@ -62,7 +62,10 @@ class GroupCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSizes.gap),
+                    // The name gets the bigger share of the row, so it stays
+                    // whole when the today line grows at a big text size.
                     Expanded(
+                      flex: 3,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
@@ -85,15 +88,20 @@ class GroupCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    TestId(
-                      TestIds.animalsListItemToday(number),
-                      child: Text(
-                        group.todayText,
-                        textAlign: TextAlign.right,
-                        style: textTheme.labelLarge?.copyWith(
-                          color: group.hasTodayLog
-                              ? colors.secondary
-                              : colors.textMuted,
+                    // Flexible, so a long today line at a big text size
+                    // wraps instead of squeezing the group name away.
+                    Flexible(
+                      flex: 2,
+                      child: TestId(
+                        TestIds.animalsListItemToday(number),
+                        child: Text(
+                          group.todayText,
+                          textAlign: TextAlign.right,
+                          style: textTheme.labelLarge?.copyWith(
+                            color: group.hasTodayLog
+                                ? colors.secondary
+                                : colors.textMuted,
+                          ),
                         ),
                       ),
                     ),

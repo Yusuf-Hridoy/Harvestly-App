@@ -368,6 +368,24 @@ void main() {
     expect(find.text('4 fields'), findsOneWidget);
   });
 
+  testWidgets('the reset row says everything the reset puts back', (
+    WidgetTester tester,
+  ) async {
+    await pumpHarvestlyApp(tester, startAccount: DemoAccounts.farmer);
+    await tester.tap(byTestId(TestIds.tabMoreButton));
+    await tester.pumpAndSettle();
+
+    // The reset also puts the animals, tasks, diary and money back, so the
+    // line under the button must not promise only fields and crops.
+    expect(
+      find.text(
+        "Put this account's farm back to the start: "
+        'fields, animals, tasks, diary and money.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the new account leaves the welcome card after its first field', (
     WidgetTester tester,
   ) async {

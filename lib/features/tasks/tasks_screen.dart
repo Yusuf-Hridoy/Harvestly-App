@@ -7,6 +7,7 @@ import '../../app/app_routes.dart';
 import '../../app/app_theme.dart';
 import '../../data/farm_repository.dart';
 import '../../data/task_models.dart';
+import '../../shared/logic/new_day_rebuild.dart';
 import '../../shared/testing/test_id_wrapper.dart';
 import '../../shared/testing/test_ids.dart';
 import '../../shared/widgets/app_snackbar.dart';
@@ -81,7 +82,8 @@ class TasksScreen extends StatefulWidget {
   State<TasksScreen> createState() => _TasksScreenState();
 }
 
-class _TasksScreenState extends State<TasksScreen> {
+class _TasksScreenState extends State<TasksScreen>
+    with NewDayRebuild<TasksScreen> {
   TaskFilter _filter = TaskFilter.all;
 
   /// The tasks of one group that match the chosen chip.

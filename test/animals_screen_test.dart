@@ -236,4 +236,24 @@ void main() {
     expect(byTestId(TestIds.groupDetailScreen), findsOneWidget);
     expect(textOfTestId(tester, TestIds.groupDetailTitleText), 'Goat herd');
   });
+
+  testWidgets('the group name keeps the bigger half at a big text size', (
+    WidgetTester tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await openAnimals(tester);
+
+    // The today line used to take all the width it wanted and cut the name
+    // down to a few letters. The name is the main thing on the card, so it
+    // must keep the bigger share.
+    final double nameWidth = tester
+        .getSize(byTestId(TestIds.animalsListItemName(2)))
+        .width;
+    final double todayWidth = tester
+        .getSize(byTestId(TestIds.animalsListItemToday(2)))
+        .width;
+    expect(nameWidth, greaterThan(todayWidth));
+  });
 }

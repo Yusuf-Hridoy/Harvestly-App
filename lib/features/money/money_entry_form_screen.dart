@@ -399,7 +399,9 @@ class _MoneyEntryFormScreenState extends State<MoneyEntryFormScreen> {
                   controller: _quantity,
                   maxLength: MoneyRules.quantityMaxLength,
                   buildCounter: _noCounter,
-                  decoration: const InputDecoration(hintText: '120 eggs'),
+                  decoration: InputDecoration(
+                    hintText: (_category ?? MoneyCategory.eggs).quantityHint,
+                  ),
                   onChanged: (String _) => setState(() {}),
                 ),
               ),

@@ -224,5 +224,61 @@ void main() {
 
       expect(byTestId(TestIds.homeScreen), findsOneWidget);
     });
+
+    testWidgets('logging out deep inside a tab still lands login on Home', (
+      WidgetTester tester,
+    ) async {
+      final TestAppParts parts = await pumpHarvestlyApp(
+        tester,
+        startAccount: DemoAccounts.farmer,
+      );
+      await _open(tester, '/animals/group-1');
+      expect(byTestId(TestIds.groupDetailScreen), findsOneWidget);
+
+      await parts.login.logOut();
+      await tester.pumpAndSettle();
+      expect(byTestId(TestIds.loginScreen), findsOneWidget);
+
+      await _logIn(tester);
+
+      expect(byTestId(TestIds.homeScreen), findsOneWidget);
+    });
+
+    testWidgets('logging out from another tab still lands login on Home', (
+      WidgetTester tester,
+    ) async {
+      final TestAppParts parts = await pumpHarvestlyApp(
+        tester,
+        startAccount: DemoAccounts.farmer,
+      );
+      // One tab is left deep inside a group, the log out happens from
+      // another tab. Both tabs are sent to the login screen.
+      await _open(tester, '/animals/group-1');
+      await tester.tap(byTestId(TestIds.tabMoreButton));
+      await tester.pumpAndSettle();
+
+      await parts.login.logOut();
+      await tester.pumpAndSettle();
+      await _logIn(tester);
+
+      expect(byTestId(TestIds.homeScreen), findsOneWidget);
+    });
+
+    testWidgets('a link opened after a log out is still followed', (
+      WidgetTester tester,
+    ) async {
+      final TestAppParts parts = await pumpHarvestlyApp(
+        tester,
+        startAccount: DemoAccounts.farmer,
+      );
+      await _open(tester, '/animals/group-1');
+
+      await parts.login.logOut();
+      await tester.pumpAndSettle();
+      await _open(tester, '/tasks/task-4');
+      await _logIn(tester);
+
+      expect(byTestId(TestIds.taskDetailScreen), findsOneWidget);
+    });
   });
 }

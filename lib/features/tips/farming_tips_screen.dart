@@ -162,6 +162,22 @@ class _FarmingTipsScreenState extends State<FarmingTipsScreen> {
     await _web.reload();
   }
 
+  /// The web view itself.
+  ///
+  /// On Android it is drawn with hybrid composition. The faster way of
+  /// drawing it keeps old pixels when the view is resized: when the offline
+  /// bar pushed the page down, a strip of the tab bar stayed behind inside
+  /// the page until something made it redraw.
+  Widget get _webView {
+    if (!Platform.isAndroid) return WebViewWidget(controller: _web);
+    return WebViewWidget.fromPlatformCreationParams(
+      params: AndroidWebViewWidgetCreationParams(
+        controller: _web.platform,
+        displayWithHybridComposition: true,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppColorSet colors = context.colors;
@@ -256,7 +272,7 @@ class _FarmingTipsScreenState extends State<FarmingTipsScreen> {
                     : TestId(
                         TestIds.tipsWebview,
                         container: true,
-                        child: WebViewWidget(controller: _web),
+                        child: _webView,
                       ),
               ),
             ],

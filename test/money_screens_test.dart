@@ -419,6 +419,24 @@ void main() {
       expect(_typed(tester, TestIds.moneyFormAmountInput), isEmpty);
     });
 
+    testWidgets('Sell milk hints litres, not eggs, in the quantity box', (
+      WidgetTester tester,
+    ) async {
+      await pumpHarvestlyApp(tester, startAccount: DemoAccounts.farmer);
+
+      await tester.tap(byTestId(TestIds.tabAnimalsButton));
+      await tester.pumpAndSettle();
+      // Group 3 is the goat herd, so the quick sale is a milk sale.
+      await tester.tap(byTestId(TestIds.animalsListItem(3)));
+      await tester.pumpAndSettle();
+      await tester.tap(byTestId(TestIds.productionSellLink));
+      await tester.pumpAndSettle();
+
+      expect(byTestId(TestIds.moneyFormCategoryChip('milk')), findsOneWidget);
+      expect(find.text('10 litres'), findsOneWidget);
+      expect(find.text('120 eggs'), findsNothing);
+    });
+
     testWidgets('a prefilled form left alone asks nothing on the way out', (
       WidgetTester tester,
     ) async {

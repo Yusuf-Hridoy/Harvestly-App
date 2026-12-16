@@ -257,8 +257,8 @@ class SettingsScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                "Put this account's fields and crops back to "
-                                'the start.',
+                                "Put this account's farm back to the start: "
+                                'fields, animals, tasks, diary and money.',
                                 style: textTheme.bodySmall?.copyWith(
                                   color: colors.textMuted,
                                 ),
