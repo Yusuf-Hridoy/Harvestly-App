@@ -178,7 +178,7 @@ void main() {
 
     expect(byTestId(TestIds.fieldDetailScreen), findsOneWidget);
     expect(find.text('Field added.'), findsOneWidget);
-    expect(find.text('0.25 acre · Sandy'), findsOneWidget);
+    expect(find.text('0.25 acres · Sandy'), findsOneWidget);
   });
 
   testWidgets('Cancel with no changes leaves without asking', (

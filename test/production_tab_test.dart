@@ -154,7 +154,8 @@ void main() {
       await openGroup(tester, 2);
 
       expect(textOfTestId(tester, TestIds.productionAverageText), '3.9 eggs');
-      expect(textOfTestId(tester, TestIds.productionRateText), '66%');
+      // 4 eggs from 6 birds is 66.67%, which rounds to 67%.
+      expect(textOfTestId(tester, TestIds.productionRateText), '67%');
     });
 
     testWidgets('the chart starts on 7 days with today picked', (

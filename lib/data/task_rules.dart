@@ -90,9 +90,12 @@ class TaskRules {
 
   /// The Reminder row on Task detail: "Snoozed until 5:00 PM",
   /// "4:00 PM, 1 hour before", or "None".
+  ///
+  /// Once the snooze time has gone by, the row goes back to the task's own
+  /// reminder: a snooze that is already over tells the user nothing.
   static String reminderText(FarmTask task) {
     final DateTime? snoozed = task.snoozedUntil;
-    if (snoozed != null) {
+    if (snoozed != null && snoozed.isAfter(AppClock.now())) {
       return 'Snoozed until ${DateText.timeOfDay(snoozed)}';
     }
     if (!task.reminder.isOn) return 'None';
@@ -104,10 +107,11 @@ class TaskRules {
   /// When the reminder for this task should show, or null when it has none.
   ///
   /// A snooze replaces the reminder time until the task is edited or done.
+  /// A snooze whose time has already gone by is left out: it is over.
   static DateTime? reminderTime(FarmTask task) {
     if (task.isDone) return null;
     final DateTime? snoozed = task.snoozedUntil;
-    if (snoozed != null) return snoozed;
+    if (snoozed != null && snoozed.isAfter(AppClock.now())) return snoozed;
     final Duration? before = task.reminder.before;
     if (before == null) return null;
     return task.dueAt.subtract(before);

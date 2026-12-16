@@ -39,6 +39,29 @@ void main() {
     expect(find.text('2027-1-1'), findsOneWidget);
   });
 
+  testWidgets('a phone that slept through midnight catches up on resume', (
+    WidgetTester tester,
+  ) async {
+    AppClock.useFixed(DateTime(2026, 12, 31, 23, 0));
+    await tester.pumpWidget(const _DayScreen());
+    expect(find.text('2026-12-31'), findsOneWidget);
+
+    // The phone sleeps through midnight, so the timer never fires, and
+    // the user picks the app up again in the morning.
+    AppClock.useFixed(DateTime(2027, 1, 1, 8, 0));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(find.text('2027-1-1'), findsOneWidget);
+
+    // The timer was started again, so the next midnight is followed too.
+    AppClock.useFixed(DateTime(2027, 1, 2, 0, 0, 5));
+    await tester.pump(const Duration(days: 1));
+    expect(find.text('2027-1-2'), findsOneWidget);
+  });
+
   testWidgets('it keeps following the days after that', (
     WidgetTester tester,
   ) async {

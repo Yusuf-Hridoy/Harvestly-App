@@ -41,6 +41,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen>
     with NewDayRebuild<HomeScreen> {
   static const int _fieldsTabIndex = 1;
+  static const int _animalsTabIndex = 2;
   static const int _tasksTabIndex = 3;
 
   Future<void> _refresh() async {
@@ -113,18 +114,22 @@ class _HomeScreenState extends State<HomeScreen>
                 children: <Widget>[
                   _Header(account: account, now: now),
                   const SizedBox(height: 20),
+                  // The weather is about the farm's place, not its data,
+                  // so it is shown even on an account with nothing in it.
+                  const WeatherCard(),
+                  const SizedBox(height: AppSizes.gap),
                   if (farmIsEmpty)
                     EmptyFarmCard(
                       onAddFirstField: () => _openTab(_fieldsTabIndex),
                     )
                   else ...<Widget>[
-                    const WeatherCard(),
-                    const SizedBox(height: AppSizes.gap),
                     _StatGrid(
                       fields: fields.length,
                       cropsGrowing: repository.cropCount,
                       eggsToday: repository.eggsToday,
                       profitThisMonth: repository.profitThisMonth,
+                      onOpenFields: () => _openTab(_fieldsTabIndex),
+                      onOpenAnimals: () => _openTab(_animalsTabIndex),
                       onOpenMoney: () => context.push(AppRoutes.money),
                     ),
                     const SizedBox(height: AppSizes.gap),
@@ -255,57 +260,22 @@ class _Header extends StatelessWidget {
 class _NotificationsBell extends StatelessWidget {
   const _NotificationsBell();
 
-  static const String _count = '3';
-
   @override
   Widget build(BuildContext context) {
-    final AppColorSet colors = context.colors;
-
+    // No count sits on the bell: there is nothing yet that could count
+    // notifications, and a made up number would be wrong every time.
     return SizedBox(
       height: AppSizes.minTapTarget,
       width: AppSizes.minTapTarget,
-      child: Stack(
-        children: <Widget>[
-          Positioned.fill(
-            child: TestId(
-              TestIds.homeNotificationsButton,
-              merge: true,
-              child: IconButton(
-                tooltip: 'Notifications',
-                icon: const Icon(Icons.notifications_none_rounded),
-                onPressed: () => AppSnackbar.show(
-                  context,
-                  'Notifications come in a later phase.',
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            right: 2,
-            top: 2,
-            child: IgnorePointer(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(
-                  color: colors.tertiary,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                constraints: const BoxConstraints(minWidth: 18),
-                child: TestId(
-                  TestIds.homeNotificationsBadge,
-                  child: Text(
-                    _count,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: colors.onTertiary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+      child: TestId(
+        TestIds.homeNotificationsButton,
+        merge: true,
+        child: IconButton(
+          tooltip: 'Notifications',
+          icon: const Icon(Icons.notifications_none_rounded),
+          onPressed: () =>
+              AppSnackbar.show(context, 'Notifications come in a later phase.'),
+        ),
       ),
     );
   }
@@ -317,6 +287,8 @@ class _StatGrid extends StatelessWidget {
     required this.cropsGrowing,
     required this.eggsToday,
     required this.profitThisMonth,
+    required this.onOpenFields,
+    required this.onOpenAnimals,
     required this.onOpenMoney,
   });
 
@@ -331,6 +303,12 @@ class _StatGrid extends StatelessWidget {
 
   /// This month's income minus this month's expenses.
   final int profitThisMonth;
+
+  /// Opens the Fields tab, from the fields card and the crops card.
+  final VoidCallback onOpenFields;
+
+  /// Opens the Animals tab, from the eggs card.
+  final VoidCallback onOpenAnimals;
 
   /// Opens the Money screen from the profit card.
   final VoidCallback onOpenMoney;
@@ -350,18 +328,21 @@ class _StatGrid extends StatelessWidget {
           label: 'Fields',
           value: '$fields',
           icon: Icons.grid_view_rounded,
+          onTap: onOpenFields,
         ),
         StatCard(
           testId: TestIds.homeStatCropsCard,
           label: 'Crops growing',
           value: '$cropsGrowing',
           icon: Icons.spa_outlined,
+          onTap: onOpenFields,
         ),
         StatCard(
           testId: TestIds.homeStatEggsCard,
           label: 'Eggs today',
           value: '$eggsToday',
           icon: Icons.egg_outlined,
+          onTap: onOpenAnimals,
         ),
         StatCard(
           testId: TestIds.homeStatProfitCard,

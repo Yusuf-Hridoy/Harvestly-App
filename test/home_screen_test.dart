@@ -48,7 +48,9 @@ void main() {
 
     expect(find.byType(EmptyFarmCard), findsOneWidget);
     expect(find.byType(StatCard), findsNothing);
-    expect(find.byType(WeatherCard), findsNothing);
+    // The weather is about the farm's place, not its data, so an empty
+    // farm gets the card too.
+    expect(find.byType(WeatherCard), findsOneWidget);
     expect(find.byType(HarvestSoonCard), findsNothing);
     expect(find.text('Welcome to Harvestly'), findsOneWidget);
   });
@@ -240,5 +242,43 @@ void main() {
       expect(find.byType(EmptyFarmCard), findsNothing);
       expect(find.byType(WeatherCard), findsOneWidget);
     });
+  });
+
+  testWidgets('the bell has no made up count beside it', (
+    WidgetTester tester,
+  ) async {
+    await pumpHarvestlyApp(tester, startAccount: DemoAccounts.farmer);
+
+    expect(byTestId(TestIds.homeNotificationsButton), findsOneWidget);
+    // The badge used to read "3" whatever had happened. No stat on the
+    // farmer's Home is a bare 3, so nothing should carry that text.
+    expect(find.text('3'), findsNothing);
+  });
+
+  testWidgets('the fields card and the crops card open the Fields tab', (
+    WidgetTester tester,
+  ) async {
+    await pumpHarvestlyApp(tester, startAccount: DemoAccounts.farmer);
+
+    await tester.tap(byTestId(TestIds.homeStatFieldsCard));
+    await tester.pumpAndSettle();
+    expect(byTestId(TestIds.fieldsScreen), findsOneWidget);
+
+    await tester.tap(byTestId(TestIds.tabHomeButton));
+    await tester.pumpAndSettle();
+    await tester.tap(byTestId(TestIds.homeStatCropsCard));
+    await tester.pumpAndSettle();
+    expect(byTestId(TestIds.fieldsScreen), findsOneWidget);
+  });
+
+  testWidgets('the eggs card opens the Animals tab', (
+    WidgetTester tester,
+  ) async {
+    await pumpHarvestlyApp(tester, startAccount: DemoAccounts.farmer);
+
+    await tester.tap(byTestId(TestIds.homeStatEggsCard));
+    await tester.pumpAndSettle();
+
+    expect(byTestId(TestIds.animalsScreen), findsOneWidget);
   });
 }

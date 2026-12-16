@@ -265,4 +265,27 @@ void main() {
       expect(poultryAgain.fields.single.name, 'Hen run');
     });
   });
+
+  group('how a field size reads', () {
+    Field sized(double acres) => Field(
+      id: 'field-1',
+      name: 'Field 1',
+      sizeAcres: acres,
+      soil: SoilType.loam,
+      corners: Field.defaultCorners,
+    );
+
+    test('every size but one reads "acres"', () {
+      expect(sized(0.4).sizeLine, '0.4 acres');
+      expect(sized(2).sizeLine, '2 acres');
+      expect(sized(0.25).sizeLine, '0.25 acres');
+      expect(sized(1.5).sizeLine, '1.5 acres');
+    });
+
+    test('exactly one reads "1 acre"', () {
+      expect(sized(1).sizeLine, '1 acre');
+      expect(sized(1).shortLine, '1 acre · Loam');
+      expect(sized(1).summaryLine, '1 acre · Loam · No crops');
+    });
+  });
 }

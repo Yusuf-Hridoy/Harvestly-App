@@ -239,4 +239,27 @@ void main() {
       expect(MoneyRules.amountError('10000000'), isNull);
     });
   });
+
+  group('the quantity hint', () {
+    test('every category hints its own unit', () {
+      expect(MoneyCategory.eggs.quantityHint, '120 eggs');
+      expect(MoneyCategory.milk.quantityHint, '10 litres');
+      expect(MoneyCategory.crops.quantityHint, '25 kg');
+      expect(MoneyCategory.animals.quantityHint, '2 goats');
+      expect(MoneyCategory.feed.quantityHint, '3 bags');
+      expect(MoneyCategory.seeds.quantityHint, '1 kg');
+      expect(MoneyCategory.medicine.quantityHint, '2 bottles');
+      expect(MoneyCategory.tools.quantityHint, '1 piece');
+      expect(MoneyCategory.labour.quantityHint, '3 days');
+    });
+
+    test('"Other" has no hint, and nothing else falls back to eggs', () {
+      expect(MoneyCategory.otherIncome.quantityHint, isNull);
+      expect(MoneyCategory.otherExpense.quantityHint, isNull);
+      for (final MoneyCategory category in MoneyCategory.values) {
+        if (category == MoneyCategory.eggs) continue;
+        expect(category.quantityHint, isNot('120 eggs'));
+      }
+    });
+  });
 }

@@ -124,8 +124,9 @@ class HatchBatch {
   /// "8 of 10 hatched", only once the result is in.
   String get resultText => '$hatched of $eggs hatched';
 
-  /// How many out of a hundred hatched, rounded down.
-  int get ratePercent => eggs <= 0 ? 0 : ((hatched ?? 0) * 100 ~/ eggs);
+  /// How many out of a hundred hatched, rounded to the nearest whole
+  /// number: 8 of 12 is 67%.
+  int get ratePercent => eggs <= 0 ? 0 : ((hatched ?? 0) * 100 / eggs).round();
 
   HatchBatch copyWith({int? hatched, DateTime? resultOn}) => HatchBatch(
     id: id,

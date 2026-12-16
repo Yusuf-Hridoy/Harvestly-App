@@ -50,7 +50,7 @@ void main() {
 
     expect(textOfTestId(tester, TestIds.fieldMapZoomText), '1.0×');
     expect(byTestId(TestIds.fieldMapResetZoomButton), findsNothing);
-    expect(textOfTestId(tester, TestIds.fieldMapAreaText), 'Area ≈ 0.40 acre');
+    expect(textOfTestId(tester, TestIds.fieldMapAreaText), 'Area ≈ 0.40 acres');
   });
 
   testWidgets('all four corner handles are at least 44 by 44', (
@@ -77,7 +77,7 @@ void main() {
 
     expect(
       textOfTestId(tester, TestIds.fieldMapAreaText),
-      isNot('Area ≈ 0.40 acre'),
+      isNot('Area ≈ 0.40 acres'),
     );
     expect(byTestId(TestIds.fieldMapSaveShapeButton), findsOneWidget);
     expect(byTestId(TestIds.fieldMapUndoShapeButton), findsOneWidget);
@@ -94,7 +94,7 @@ void main() {
 
     await tester.tap(byTestId(TestIds.fieldMapUndoShapeButton));
     await tester.pumpAndSettle();
-    expect(textOfTestId(tester, TestIds.fieldMapAreaText), 'Area ≈ 0.40 acre');
+    expect(textOfTestId(tester, TestIds.fieldMapAreaText), 'Area ≈ 0.40 acres');
     expect(byTestId(TestIds.fieldMapSaveShapeButton), findsNothing);
 
     await tester.dragFrom(cornerCentre(tester, 1), const Offset(-30, -20));

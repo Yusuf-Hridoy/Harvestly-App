@@ -55,14 +55,19 @@ enum MoneyCategory {
   };
 
   /// The hint in the Quantity box for this category, for example "120 eggs"
-  /// for eggs and "10 litres" for milk. It is only an example, so a category
-  /// with no obvious unit falls back to the egg one.
-  String get quantityHint => switch (this) {
+  /// for eggs and "10 litres" for milk. It is only an example, so the two
+  /// "Other" categories, which could be anything, have none.
+  String? get quantityHint => switch (this) {
+    MoneyCategory.eggs => '120 eggs',
     MoneyCategory.milk => '10 litres',
     MoneyCategory.crops => '25 kg',
     MoneyCategory.animals => '2 goats',
     MoneyCategory.feed => '3 bags',
-    _ => '120 eggs',
+    MoneyCategory.seeds => '1 kg',
+    MoneyCategory.medicine => '2 bottles',
+    MoneyCategory.tools => '1 piece',
+    MoneyCategory.labour => '3 days',
+    MoneyCategory.otherIncome || MoneyCategory.otherExpense => null,
   };
 
   /// Every category on one side of the form, in the order they are shown.

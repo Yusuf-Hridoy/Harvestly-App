@@ -27,6 +27,7 @@ import '../features/weather/forecast_screen.dart';
 import '../shared/widgets/app_snackbar.dart';
 import 'app_routes.dart';
 import 'deep_links.dart';
+import 'log_out_sweep.dart';
 
 export 'app_routes.dart';
 
@@ -35,18 +36,13 @@ export 'app_routes.dart';
 /// Not logged in: every route goes to /login, remembering where the user was
 /// headed so a deep link still works after they log in.
 /// Logged in: /login goes there, or to /home when there is nowhere to go
-/// back to.
+/// back to. Logging out goes straight to a plain /login, so nothing the
+/// user had open is carried into the next login.
 GoRouter createAppRouter({
   required LoginController loginController,
   GlobalKey<ScaffoldMessengerState>? messengerKey,
   String? initialLocation,
 }) {
-  // Every screen seen while logged in. A log out sends those screens to
-  // /login - one for each tab the user had open - and the login link must
-  // not carry any of them: the next login, the same account or another one,
-  // starts at Home. The set is emptied when someone logs in.
-  final Set<String> seenWhileLoggedIn = <String>{};
-
   return GoRouter(
     initialLocation: initialLocation ?? AppRoutes.home,
     refreshListenable: loginController,
@@ -56,19 +52,15 @@ GoRouter createAppRouter({
 
       if (!loggedIn) {
         if (goingToLogin) return null;
-        // A link opened while logged out waits at the login screen. The
-        // screen the user left behind at log out does not: it is dropped, so
-        // the next login starts at Home.
-        final String? from =
-            _leftBehind(seenWhileLoggedIn, state.matchedLocation)
-            ? null
-            : DeepLinks.safePath(state.uri.toString());
+        // The screens the user just logged out of are dropped, so the next
+        // login starts on Home.
+        if (LogOutSweep.isOn) return AppRoutes.login;
+        // A link opened while logged out waits at the login screen.
+        final String? from = DeepLinks.safePath(state.uri.toString());
         return from == null ? AppRoutes.login : AppRoutes.loginFrom(from);
       }
 
       if (goingToLogin) {
-        // A new session starts with nothing left behind.
-        seenWhileLoggedIn.clear();
         // Anything unsafe in "from" is ignored and Home opens instead.
         return DeepLinks.safePath(
               state.uri.queryParameters[AppRoutes.fromQuery],
@@ -76,7 +68,6 @@ GoRouter createAppRouter({
             AppRoutes.home;
       }
 
-      seenWhileLoggedIn.add(state.matchedLocation);
       return null;
     },
 
@@ -332,20 +323,3 @@ String _fieldId(GoRouterState state) =>
 
 String _groupId(GoRouterState state) =>
     state.pathParameters[AppRoutes.groupIdParam] ?? '';
-
-/// Whether [here] is a screen the user had open when they logged out.
-///
-/// A log out sends more than one path to the login screen: the screen the
-/// user was looking at, and the tab each open screen sits in. A path counts
-/// as left behind when it was seen while logged in, or when it is the tab of
-/// a screen that was.
-bool _leftBehind(Set<String> seenWhileLoggedIn, String here) {
-  for (final String seen in seenWhileLoggedIn) {
-    if (seen == here ||
-        seen.startsWith('$here/') ||
-        here.startsWith('$seen/')) {
-      return true;
-    }
-  }
-  return false;
-}

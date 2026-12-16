@@ -258,14 +258,14 @@ class _LinkCard extends StatelessWidget {
   final FarmTask task;
   final FarmRepository repository;
 
-  /// "Field 2 · South bed · 0.4 acre" or "Duck pond · 6 birds".
+  /// "Field 2 · South bed · 0.4 acres" or "Duck pond · 6 birds".
   String _nameLine() {
     final TaskLink link = task.link!;
     switch (link.kind) {
       case TaskLinkKind.field:
         final Field? field = repository.fieldById(link.id);
         if (field == null) return TaskRules.generalName;
-        return '${field.name} · ${field.sizeText} acre';
+        return '${field.name} · ${field.sizeLine}';
       case TaskLinkKind.group:
         final AnimalGroup? group = repository.groupById(link.id);
         if (group == null) return TaskRules.generalName;

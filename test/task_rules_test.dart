@@ -303,6 +303,16 @@ void main() {
       expect(TaskRules.reminderText(task), 'Snoozed until 6:00 PM');
     });
 
+    test('a snooze that is over is not shown any more', () {
+      // The snooze was for 8:00 this morning, and it is 9:00 now.
+      final FarmTask task = _task(
+        dueAt: DateTime(2026, 11, 25, 17),
+        reminder: ReminderOffset.hourBefore,
+        snoozedUntil: DateTime(2026, 11, 25, 8),
+      );
+      expect(TaskRules.reminderText(task), '4:00 PM, 1 hour before');
+    });
+
     test('a done task has no reminder left', () {
       expect(
         TaskRules.reminderTime(

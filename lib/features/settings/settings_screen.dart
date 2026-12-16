@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../app/app_colors.dart';
 import '../../app/app_routes.dart';
+import '../../app/log_out_sweep.dart';
 import '../../app/app_theme.dart';
 import '../../data/demo_accounts.dart';
 import '../../data/farm_repository.dart';
@@ -48,6 +49,7 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _confirmLogOut(BuildContext context) async {
     final LoginController login = context.read<LoginController>();
+    final GoRouter router = GoRouter.of(context);
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -80,7 +82,12 @@ class SettingsScreen extends StatelessWidget {
     );
 
     if (confirmed ?? false) {
+      // Straight to a plain login screen. Logging out on its own sends
+      // every tab the user had open to the login screen, each one asking
+      // to be opened again after the next login. The sweep drops them.
+      LogOutSweep.start();
       await login.logOut();
+      router.go(AppRoutes.login);
     }
   }
 

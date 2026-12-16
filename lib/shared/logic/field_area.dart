@@ -23,7 +23,10 @@ class FieldArea {
   static String acresNumber(List<MapPoint> corners) =>
       acres(corners).toStringAsFixed(2);
 
-  /// "Area ≈ 0.42 acre", the label shown under the map.
-  static String label(List<MapPoint> corners) =>
-      'Area ≈ ${acresNumber(corners)} acre';
+  /// "Area ≈ 0.42 acres", the label shown under the map. Exactly one
+  /// acre reads "1.00 acre".
+  static String label(List<MapPoint> corners) {
+    final String number = acresNumber(corners);
+    return 'Area ≈ $number ${number == '1.00' ? 'acre' : 'acres'}';
+  }
 }

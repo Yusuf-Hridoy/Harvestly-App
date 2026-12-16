@@ -400,7 +400,9 @@ class _MoneyEntryFormScreenState extends State<MoneyEntryFormScreen> {
                   maxLength: MoneyRules.quantityMaxLength,
                   buildCounter: _noCounter,
                   decoration: InputDecoration(
-                    hintText: (_category ?? MoneyCategory.eggs).quantityHint,
+                    // No category picked yet, or one with no obvious unit:
+                    // the box stays empty rather than showing eggs.
+                    hintText: _category?.quantityHint,
                   ),
                   onChanged: (String _) => setState(() {}),
                 ),

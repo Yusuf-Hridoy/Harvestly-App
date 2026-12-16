@@ -53,7 +53,8 @@ class ProductionTab extends StatefulWidget {
   static String secondStatText(AnimalGroup group) {
     if (group.count <= 0) return '–';
     if (group.isFlock) {
-      return '${(group.todayAmount * 100 ~/ group.count)}%';
+      // Rounded to the nearest whole number, the same as the hatch rate.
+      return '${(group.todayAmount * 100 / group.count).round()}%';
     }
     return '${(group.todayAmount / group.count).toStringAsFixed(1)} L';
   }

@@ -172,7 +172,7 @@ void main() {
       await openHatching(tester);
 
       expect(textOfTestId(tester, TestIds.hatchingPastItemRate(1)), '80%');
-      expect(textOfTestId(tester, TestIds.hatchingPastItemRate(2)), '66%');
+      expect(textOfTestId(tester, TestIds.hatchingPastItemRate(2)), '67%');
       expect(find.text('8 of 10 hatched · 21 Oct 2026'), findsOneWidget);
     });
 

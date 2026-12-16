@@ -36,7 +36,6 @@ class TestIds {
   static const String homeDateText = 'home_date_text';
   static const String homeGreetingText = 'home_greeting_text';
   static const String homeNotificationsButton = 'home_notifications_button';
-  static const String homeNotificationsBadge = 'home_notifications_badge';
   static const String homeWeatherCard = 'home_weather_card';
   static const String homeWeatherWarningText = 'home_weather_warning_text';
   static const String homeStatFieldsCard = 'home_stat_fields_card';

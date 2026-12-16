@@ -51,7 +51,6 @@ The "UI tree" column is what the ID looked like in the dumps in `docs/ui-dumps/`
 | `home_date_text` | Home | Today's date | `View` with the text | For example "Tuesday, 24 November". |
 | `home_greeting_text` | Home | Greeting | `View` with the text | "Good morning / afternoon / evening, <first name>". |
 | `home_notifications_button` | Home | Bell | `Button`, clickable | Shows a snackbar. |
-| `home_notifications_badge` | Home | Badge on the bell | `View` with the text "3" | |
 | `home_weather_card` | Home | Weather card | `View` | Hidden for the empty account. |
 | `home_weather_warning_text` | Home | Weather warning | `View` with the text | |
 | `home_stat_fields_card` | Home | Fields stat | `View` | |
@@ -1351,3 +1350,20 @@ back first.
 - **Weather is cached for 30 minutes.** A restart inside that window shows the
   saved weather and makes no request. To force a load, change the place, pull
   to refresh on Forecast, or clear the app data.
+
+## Home and the field size, QA pass 1
+
+| ID | Screen | Element | UI tree | Notes |
+| --- | --- | --- | --- | --- |
+| `home_stat_fields_card` | Home | Fields stat | `View`, clickable | Tapping it opens the Fields tab. |
+| `home_stat_crops_card` | Home | Crops growing stat | `View`, clickable | Tapping it opens the Fields tab. |
+| `home_stat_eggs_card` | Home | Eggs today stat | `View`, clickable | Tapping it opens the Animals tab. |
+| `home_notifications_button` | Home | Bell | `Button`, clickable | Still shows a snackbar. The "3" badge beside it is gone, and so is `home_notifications_badge`.|
+
+Two more changes a test may trip over:
+
+- **Field sizes read "acres".** "0.4 acres · Loam · 2 crops" on the field card
+  and "Area ≈ 0.42 acres" under the map. Only a size of exactly one reads
+  "1 acre" and "Area ≈ 1.00 acre".
+- **Rates round to the nearest whole number.** 8 of 12 hatched is "67%", not
+  "66%", in `hatching_result_rate_text` and in `production_rate_text`.

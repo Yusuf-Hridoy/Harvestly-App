@@ -52,8 +52,12 @@ void main() {
     expect(FieldArea.acresNumber(box(0.2, 0.5, 0.8, 0.5)), '0.00');
   });
 
-  test('the label reads "Area ~ 0.42 acre"', () {
+  test('the label reads "Area ~ 0.42 acres"', () {
     // 0.6 wide by 0.7 tall is 0.42.
-    expect(FieldArea.label(box(0.2, 0.1, 0.8, 0.8)), 'Area ≈ 0.42 acre');
+    expect(FieldArea.label(box(0.2, 0.1, 0.8, 0.8)), 'Area ≈ 0.42 acres');
+  });
+
+  test('exactly one acre keeps the single word', () {
+    expect(FieldArea.label(box(0, 0, 1, 1)), 'Area ≈ 1.00 acre');
   });
 }

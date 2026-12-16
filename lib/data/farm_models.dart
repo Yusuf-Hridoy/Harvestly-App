@@ -228,11 +228,14 @@ class Field {
     return '${crops.length} crops';
   }
 
-  /// "0.4 acre · Loam · 2 crops", the line on the field card.
-  String get summaryLine => '$sizeText acre · ${soil.label} · $cropCountText';
+  /// "0.4 acres", or "1 acre" when the field is exactly one acre.
+  String get sizeLine => '$sizeText ${sizeText == '1' ? 'acre' : 'acres'}';
 
-  /// "0.4 acre · Loam", the line under the field detail title.
-  String get shortLine => '$sizeText acre · ${soil.label}';
+  /// "0.4 acres · Loam · 2 crops", the line on the field card.
+  String get summaryLine => '$sizeLine · ${soil.label} · $cropCountText';
+
+  /// "0.4 acres · Loam", the line under the field detail title.
+  String get shortLine => '$sizeLine · ${soil.label}';
 
   /// The crop with the soonest harvest, or null when the field is empty.
   Crop? get mainCrop {

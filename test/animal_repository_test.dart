@@ -193,15 +193,15 @@ void main() {
       expect(group.pastBatches.first.resultOn, today);
     });
 
-    test('the hatch rate is rounded down', () async {
+    test('the hatch rate is rounded to the nearest whole number', () async {
       final FarmRepository repository = await openFarmer();
       final List<HatchBatch> past = repository
           .groupById('group-1')!
           .pastBatches;
 
-      // Batch 2 is 8 of 10, batch 1 is 8 of 12.
+      // Batch 2 is 8 of 10, batch 1 is 8 of 12, which is 66.67%.
       expect(past.first.ratePercent, 80);
-      expect(past.last.ratePercent, 66);
+      expect(past.last.ratePercent, 67);
     });
   });
 
